@@ -10,7 +10,6 @@ import Experience from "@/components/Experience";
 import Education from "@/components/Education";
 import Projects from "@/components/Projects";
 import Volunteer from "@/components/Volunteer";
-import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
 import Admin from "@/components/Admin";
 
@@ -25,7 +24,6 @@ function Portfolio() {
       <Education />
       <Projects />
       <Volunteer />
-      <Contact />
       <Footer />
     </div>
   );
