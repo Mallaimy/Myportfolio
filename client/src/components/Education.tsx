@@ -24,7 +24,7 @@ export default function Education() {
   ];
 
   return (
-    <section id="education" className="section bg-white">
+    <section id="education" className="section bg-gray-50">
       <div className="container">
         <motion.div
           initial={{ opacity: 0, y: 50 }}

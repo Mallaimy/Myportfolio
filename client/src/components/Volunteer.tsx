@@ -26,7 +26,7 @@ export default function Volunteer() {
   ];
 
   return (
-    <section id="volunteer" className="section bg-slate-50">
+    <section id="volunteer" className="section bg-gray-50">
       <div className="container">
         <motion.div
           initial={{ opacity: 0, y: 50 }}

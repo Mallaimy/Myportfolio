@@ -67,8 +67,10 @@ export default function Contact() {
           viewport={{ once: true }}
           className="text-center mb-16"
         >
-          <h2 className="heading text-slate-900 mb-4">Get In Touch</h2>
-          <p className="subheading max-w-2xl mx-auto">
+          <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-slate-900 mb-4">
+            Get In <span className="text-blue-600">Touch</span>
+          </h2>
+          <p className="text-lg md:text-xl text-slate-600 leading-relaxed max-w-2xl mx-auto">
             Ready to collaborate or discuss opportunities? I'd love to hear from you
           </p>
         </motion.div>
@@ -129,7 +131,7 @@ export default function Contact() {
             transition={{ duration: 0.8 }}
             viewport={{ once: true }}
           >
-            <Card className="card-subtle">
+            <Card className="bg-white border-0 shadow-lg hover:shadow-xl transition-all duration-300">
               <CardContent className="p-8">
                 <form onSubmit={handleSubmit} className="space-y-6">
                   <div>
