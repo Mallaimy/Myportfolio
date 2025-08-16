@@ -31,8 +31,12 @@ export default function About() {
             className="flex justify-center"
           >
             <div className="relative">
-              <div className="w-80 h-80 bg-gradient-to-br from-gray-100 to-gray-200 rounded-3xl flex items-center justify-center shadow-2xl border border-gray-200">
-                <User className="w-32 h-32 text-gray-400" />
+              <div className="w-80 h-80 rounded-3xl overflow-hidden shadow-2xl border border-gray-200">
+                <img 
+                  src="https://drive.google.com/uc?id=10K_cKk8GIA8RjAWUelJ9fskd_6Yj5PtV"
+                  alt="Abakar Mahamat Mallah - Professional Photo"
+                  className="w-full h-full object-cover"
+                />
               </div>
             </div>
           </motion.div>
