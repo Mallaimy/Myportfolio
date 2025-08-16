@@ -1,0 +1,46 @@
+Build me a modern, professional personal portfolio website using React + TailwindCSS.  
+
+Requirements:  
+1. Hero Section:  
+   - Display my name: “Abakar Mahamat Mallah”  
+   - Title: “Junior Cloud Solution Architect | IT Engineer | Data Developer”  
+   - A button to download my CV (I’ll upload a PDF).  
+   - Display my AWS Certified Cloud Practitioner badge from this link: https://www.credly.com/earner/earned/share/60416987-8842-40d3-8d0c-ae94681f866e  
+
+2. About Me Section:  
+   - Short bio from my CV summary:  
+     “As an IT Engineer, I am highly motivated to constantly develop and update my technological skills. With a degree in data development and strong network & telecommunication skills, I adapt to challenges and solve problems effectively.”  
+   - Include a nice profile placeholder image.  
+
+3. Skills Section:  
+   - Show icons or badges for: Python, SQL, Git/GitHub, Cisco, FortiGate, MS SQL.  
+
+4. Experience Section:  
+   - MSF Holland Chad (IT Support, 2023–2024)  
+   - MSF Holland Chad (Data Analyst, 2022)  
+   - Benin Excellence (Data Scientist Team Role, 2022)  
+
+5. Education Section:  
+   - BSc, Data Developer – University of N’djamena, Chad (2022)  
+   - BSc, Network & Telecoms – National High School of Information Technologie, Chad (2021)  
+
+6. Projects Section:  
+   - Placeholder cards for my future projects (I should be able to add new ones easily without changing much code).  
+
+7. Volunteer Section:  
+   - English Club Leader (Happiness Center Club)  
+   - Football Team Captain (ASSO – MSF Community Association)  
+
+8. Contact Section:  
+   - A simple form (Name, Email, Message) connected with email.js (or just a dummy form for now).  
+
+9. Footer:  
+   - Links to GitHub, LinkedIn, Email.  
+
+Design guidelines:  
+- Modern, responsive, clean layout.  
+- Use TailwindCSS + React.  
+- Add smooth animations with Framer Motion.  
+- Use cards and grid layouts for projects/experience.  
+- Rounded corners, soft shadows, and hover effects.  
+
