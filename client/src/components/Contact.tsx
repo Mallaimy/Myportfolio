@@ -36,26 +36,6 @@ export default function Contact() {
     setFormData(prev => ({ ...prev, [field]: value }));
   };
 
-  const contactInfo = [
-    {
-      icon: Mail,
-      label: "Email",
-      value: "abakar0809@gmail.com",
-      href: "mailto:abakar0809@gmail.com"
-    },
-    {
-      icon: Phone,
-      label: "Phone",
-      value: "+1 551 260 2434",
-      href: "tel:+15512602434"
-    },
-    {
-      icon: MapPin,
-      label: "Location",
-      value: "Virginia Ave, NJ, USA",
-      href: null
-    }
-  ];
 
   return (
     <section id="contact" className="section bg-white">
@@ -75,65 +55,16 @@ export default function Contact() {
           </p>
         </motion.div>
 
-        <div className="grid lg:grid-cols-2 gap-12 max-w-6xl mx-auto">
-          {/* Contact Information */}
+        <div className="max-w-lg mx-auto">
           <motion.div
-            initial={{ opacity: 0, x: -50 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8 }}
-            viewport={{ once: true }}
-          >
-            <div className="space-y-8">
-              <div>
-                <h3 className="text-2xl font-bold text-slate-900 mb-6">Let's Connect</h3>
-                <p className="text-lg text-slate-600 mb-8 leading-relaxed">
-                  Whether you're looking for a cloud solution architect, have a data project in mind, 
-                  or just want to discuss technology, I'm always open to new opportunities and conversations.
-                </p>
-              </div>
-
-              <div className="space-y-6">
-                {contactInfo.map((info, index) => (
-                  <motion.div
-                    key={index}
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.6, delay: index * 0.1 }}
-                    viewport={{ once: true }}
-                    className="flex items-center"
-                  >
-                    <div className="w-12 h-12 bg-slate-100 rounded-lg flex items-center justify-center mr-4">
-                      <info.icon className="w-5 h-5 text-slate-600" />
-                    </div>
-                    <div>
-                      <p className="text-sm font-medium text-slate-500">{info.label}</p>
-                      {info.href ? (
-                        <a 
-                          href={info.href}
-                          className="text-lg text-slate-900 hover:text-blue-600 transition-colors"
-                        >
-                          {info.value}
-                        </a>
-                      ) : (
-                        <p className="text-lg text-slate-900">{info.value}</p>
-                      )}
-                    </div>
-                  </motion.div>
-                ))}
-              </div>
-            </div>
-          </motion.div>
-
-          {/* Contact Form */}
-          <motion.div
-            initial={{ opacity: 0, x: 50 }}
-            whileInView={{ opacity: 1, x: 0 }}
+            initial={{ opacity: 0, y: 50 }}
+            whileInView={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8 }}
             viewport={{ once: true }}
           >
             <Card className="bg-white border-0 shadow-lg hover:shadow-xl transition-all duration-300">
-              <CardContent className="p-8">
-                <form onSubmit={handleSubmit} className="space-y-6">
+              <CardContent className="p-6">
+                <form onSubmit={handleSubmit} className="space-y-4">
                   <div>
                     <Label htmlFor="name" className="text-sm font-medium text-slate-700">
                       Name *
@@ -172,8 +103,8 @@ export default function Contact() {
                       id="message"
                       value={formData.message}
                       onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => handleInputChange("message", e.target.value)}
-                      placeholder="Tell me about your project or how I can help..."
-                      rows={5}
+                      placeholder="Tell me about your project..."
+                      rows={4}
                       required
                       className="mt-1"
                     />
@@ -182,7 +113,7 @@ export default function Contact() {
                   <Button
                     type="submit"
                     disabled={isSubmitting}
-                    className="w-full bg-slate-900 hover:bg-slate-800 text-white font-medium py-3 transition-all hover:shadow-lg"
+                    className="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-3 transition-all hover:shadow-lg"
                   >
                     {isSubmitting ? (
                       <>
