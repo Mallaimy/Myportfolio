@@ -43,9 +43,9 @@ export default function Navigation() {
   return (
     <>
       {/* Mobile Header */}
-      <div className="md:hidden fixed top-0 left-0 right-0 h-16 glassmorphism z-50 flex items-center justify-between px-4">
+      <div className="md:hidden fixed top-0 left-0 right-0 h-16 bg-white/95 dark:bg-slate-900/95 backdrop-blur-sm border-b border-gray-200 dark:border-gray-700 z-50 flex items-center justify-between px-4">
         <Link href="/" data-testid="link-home">
-          <h1 className="text-lg font-bold text-primary text-glow">
+          <h1 className="text-lg font-bold text-primary">
             AM
           </h1>
         </Link>
@@ -54,28 +54,27 @@ export default function Navigation() {
           size="sm"
           onClick={() => setIsOpen(!isOpen)}
           data-testid="button-mobile-menu"
-          className="text-white hover:text-primary"
         >
           <Menu className="h-5 w-5" />
         </Button>
       </div>
 
       {/* Sidebar Navigation */}
-      <nav className={`fixed left-0 top-0 h-screen w-20 md:w-72 glassmorphism z-40 flex flex-col transition-transform duration-300 ${isOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}`} data-testid="navigation">
+      <nav className={`fixed left-0 top-0 h-screen w-20 md:w-72 bg-white dark:bg-slate-800 border-r border-gray-200 dark:border-gray-700 professional-shadow z-40 flex flex-col transition-transform duration-300 ${isOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}`} data-testid="navigation">
         {/* Logo */}
-        <div className="p-6 border-b border-white/10">
+        <div className="p-6 border-b border-gray-200 dark:border-gray-700">
           <Link href="/" data-testid="link-home">
-            <h1 className="text-2xl font-bold text-primary text-glow hidden md:block">
+            <h1 className="text-2xl font-bold text-primary hidden md:block">
               Abakar M. Mallah
             </h1>
-            <h1 className="text-2xl font-bold text-primary text-glow md:hidden text-center">
+            <h1 className="text-2xl font-bold text-primary md:hidden text-center">
               AM
             </h1>
           </Link>
         </div>
 
         {/* Navigation Items */}
-        <div className="flex-1 px-4 py-6 space-y-2">
+        <div className="flex-1 px-4 py-6 space-y-1">
           {navItems.map((item) => {
             const IconComponent = item.icon;
             return (
@@ -85,10 +84,8 @@ export default function Navigation() {
                   handleScrollToSection(item.href);
                   setIsOpen(false);
                 }}
-                className={`w-full flex items-center px-4 py-3 rounded-lg transition-all duration-200 group ${
-                  isActive(item.href) 
-                    ? 'bg-primary-light text-primary neon-glow' 
-                    : 'text-gray-300 hover:text-primary hover:bg-white/5'
+                className={`nav-link w-full flex items-center ${
+                  isActive(item.href) ? 'active' : ''
                 }`}
                 data-testid={`nav-${item.label.toLowerCase()}`}
               >
@@ -100,18 +97,18 @@ export default function Navigation() {
         </div>
 
         {/* Bottom Actions */}
-        <div className="p-4 border-t border-white/10 space-y-2">
+        <div className="p-4 border-t border-gray-200 dark:border-gray-700 space-y-2">
           {isAuthenticated ? (
             <>
               <Link href="/admin" data-testid="link-admin">
-                <Button className="w-full bg-primary hover:bg-primary-dark text-black font-medium">
+                <Button className="w-full bg-primary hover:bg-primary-dark text-white font-medium">
                   <Settings className="w-4 h-4 md:mr-2" />
                   <span className="hidden md:inline">Admin</span>
                 </Button>
               </Link>
               <Button
                 variant="outline"
-                className="w-full border-gray-600 text-gray-300 hover:text-white"
+                className="w-full"
                 onClick={() => window.location.href = "/api/logout"}
                 data-testid="button-logout"
               >
@@ -121,7 +118,7 @@ export default function Navigation() {
             </>
           ) : (
             <Button
-              className="w-full bg-secondary hover:bg-secondary-dark text-black font-medium"
+              className="w-full bg-primary hover:bg-primary-dark text-white font-medium"
               onClick={() => window.location.href = "/api/login"}
               data-testid="button-login"
             >
@@ -135,7 +132,7 @@ export default function Navigation() {
             size="sm"
             onClick={() => setTheme(theme === "light" ? "dark" : "light")}
             data-testid="button-theme-toggle"
-            className="w-full text-gray-300 hover:text-white"
+            className="w-full"
           >
             {theme === "light" ? (
               <Moon className="h-4 w-4 md:mr-2" />
