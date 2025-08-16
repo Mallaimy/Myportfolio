@@ -62,7 +62,7 @@ export default function Hero() {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: index * 0.1, duration: 0.6 }}
                     onClick={() => scrollToSection(item.id)}
-                    className="text-orange-300 hover:text-orange-200 text-xs sm:text-sm font-medium transition-all duration-300 hover:scale-105 px-2 sm:px-3 py-1 rounded-full hover:bg-white/20 hover:shadow-lg hover:shadow-orange-400/20 whitespace-nowrap"
+                    className="text-white/90 hover:text-white text-xs sm:text-sm font-medium transition-all duration-300 hover:scale-105 px-2 sm:px-3 py-1 rounded-full hover:bg-white/20 hover:shadow-lg hover:shadow-white/10 whitespace-nowrap"
                   >
                     {item.name}
                   </motion.button>
