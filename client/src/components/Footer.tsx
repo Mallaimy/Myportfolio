@@ -1,7 +1,39 @@
+import { useState } from "react";
 import { motion } from "framer-motion";
-import { Facebook, Instagram, Twitter, Mail, MapPin, Phone } from "lucide-react";
+import { Facebook, Instagram, Twitter, Mail, MapPin, Phone, Send } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { useToast } from "@/hooks/use-toast";
 
 export default function Footer() {
+  const { toast } = useToast();
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    message: ""
+  });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+
+    // Simulate form submission
+    setTimeout(() => {
+      toast({
+        title: "Message Sent!",
+        description: "Thank you for your message. I'll get back to you soon.",
+      });
+      setFormData({ name: "", email: "", message: "" });
+      setIsSubmitting(false);
+    }, 1000);
+  };
+
+  const handleInputChange = (field: string, value: string) => {
+    setFormData(prev => ({ ...prev, [field]: value }));
+  };
+
   const socialLinks = [
     {
       name: "Facebook",
@@ -54,6 +86,56 @@ export default function Footer() {
           transition={{ duration: 0.8 }}
           viewport={{ once: true }}
         >
+          {/* Quick Contact Form */}
+          <div className="mb-8">
+            <h3 className="text-lg font-semibold text-white mb-4 text-center">Quick Message</h3>
+            <form onSubmit={handleSubmit} className="max-w-md mx-auto space-y-3">
+              <div className="grid grid-cols-2 gap-3">
+                <Input
+                  type="text"
+                  value={formData.name}
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => handleInputChange("name", e.target.value)}
+                  placeholder="Name"
+                  required
+                  className="bg-white/10 border-white/20 text-white placeholder:text-gray-300 text-sm h-9"
+                />
+                <Input
+                  type="email"
+                  value={formData.email}
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => handleInputChange("email", e.target.value)}
+                  placeholder="Email"
+                  required
+                  className="bg-white/10 border-white/20 text-white placeholder:text-gray-300 text-sm h-9"
+                />
+              </div>
+              <Textarea
+                value={formData.message}
+                onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => handleInputChange("message", e.target.value)}
+                placeholder="Your message..."
+                rows={2}
+                required
+                className="bg-white/10 border-white/20 text-white placeholder:text-gray-300 text-sm resize-none"
+              />
+              <Button
+                type="submit"
+                disabled={isSubmitting}
+                className="w-full bg-white text-blue-700 hover:bg-gray-100 text-sm h-8 font-medium"
+              >
+                {isSubmitting ? (
+                  <>
+                    <div className="w-3 h-3 border-2 border-blue-700 border-t-transparent rounded-full animate-spin mr-2" />
+                    Sending...
+                  </>
+                ) : (
+                  <>
+                    <Send className="w-3 h-3 mr-2" />
+                    Send
+                  </>
+                )}
+              </Button>
+            </form>
+          </div>
+
           <div className="grid md:grid-cols-2 gap-8 items-start mb-8">
             {/* Contact Information */}
             <div>
