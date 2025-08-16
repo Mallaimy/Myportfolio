@@ -10,8 +10,8 @@ import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
-import { Plus, X } from "lucide-react";
-import type { InsertProject } from "@shared/schema";
+import { Plus, X, FileText, Upload } from "lucide-react";
+import type { InsertProject, InsertCvFile } from "@shared/schema";
 
 export default function Admin() {
   const { toast } = useToast();
@@ -19,6 +19,13 @@ export default function Admin() {
   const queryClient = useQueryClient();
   const [technologies, setTechnologies] = useState<string[]>([]);
   const [newTech, setNewTech] = useState("");
+  const [activeTab, setActiveTab] = useState<"projects" | "cv">("projects");
+  
+  // CV state
+  const [cvData, setCvData] = useState<InsertCvFile>({
+    filename: "",
+    fileUrl: "",
+  });
   
   const [formData, setFormData] = useState<InsertProject>({
     title: "",
@@ -31,6 +38,28 @@ export default function Admin() {
     projectUrl: "",
     githubUrl: "",
     featured: false,
+  });
+
+  const addCvMutation = useMutation({
+    mutationFn: async (cv: InsertCvFile) => {
+      const response = await apiRequest("POST", "/api/cv/manual", cv);
+      return await response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "CV Added!",
+        description: "Your CV has been successfully uploaded.",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/cv"] });
+      setCvData({ filename: "", fileUrl: "" });
+    },
+    onError: (error) => {
+      toast({
+        title: "Error",
+        description: "Failed to add CV. Please try again.",
+        variant: "destructive",
+      });
+    },
   });
 
   const addProjectMutation = useMutation({
@@ -91,6 +120,15 @@ export default function Admin() {
     setFormData(prev => ({ ...prev, [field]: value }));
   };
 
+  const handleCvInputChange = (field: keyof InsertCvFile, value: string) => {
+    setCvData(prev => ({ ...prev, [field]: value }));
+  };
+
+  const handleCvSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    addCvMutation.mutate(cvData);
+  };
+
   // Show login message if not authenticated
   if (isLoading) {
     return (
@@ -137,13 +175,42 @@ export default function Admin() {
               Admin <span className="text-blue-600">Panel</span>
             </h1>
             <p className="text-lg text-slate-600">
-              Add new projects to your portfolio
+              Manage your portfolio content
             </p>
+          </div>
+
+          {/* Tab Navigation */}
+          <div className="flex justify-center mb-8">
+            <div className="bg-gray-100 p-1 rounded-lg">
+              <button
+                onClick={() => setActiveTab("projects")}
+                className={`px-6 py-2 rounded-md font-medium transition-all ${
+                  activeTab === "projects"
+                    ? "bg-white text-blue-600 shadow-sm"
+                    : "text-gray-600 hover:text-gray-900"
+                }`}
+              >
+                <Plus className="w-4 h-4 mr-2 inline" />
+                Projects
+              </button>
+              <button
+                onClick={() => setActiveTab("cv")}
+                className={`px-6 py-2 rounded-md font-medium transition-all ${
+                  activeTab === "cv"
+                    ? "bg-white text-blue-600 shadow-sm"
+                    : "text-gray-600 hover:text-gray-900"
+                }`}
+              >
+                <FileText className="w-4 h-4 mr-2 inline" />
+                CV Management
+              </button>
+            </div>
           </div>
 
           <Card className="bg-white shadow-lg">
             <CardContent className="p-8">
-              <form onSubmit={handleSubmit} className="space-y-6">
+              {activeTab === "projects" ? (
+                <form onSubmit={handleSubmit} className="space-y-6">
                 <div className="grid md:grid-cols-2 gap-6">
                   <div>
                     <Label htmlFor="title" className="text-sm font-medium text-slate-700">
@@ -339,6 +406,78 @@ export default function Admin() {
                   </Button>
                 </div>
               </form>
+              ) : (
+                // CV Management Form
+                <form onSubmit={handleCvSubmit} className="space-y-6">
+                  <div className="text-center mb-6">
+                    <Upload className="w-12 h-12 text-blue-600 mx-auto mb-4" />
+                    <h3 className="text-xl font-semibold text-slate-900 mb-2">Upload CV</h3>
+                    <p className="text-slate-600">Add your CV file to enable downloads from your portfolio</p>
+                  </div>
+
+                  <div>
+                    <Label htmlFor="cv-filename" className="text-sm font-medium text-slate-700">
+                      File Name *
+                    </Label>
+                    <Input
+                      id="cv-filename"
+                      type="text"
+                      value={cvData.filename}
+                      onChange={(e) => handleCvInputChange("filename", e.target.value)}
+                      placeholder="e.g., Abakar_Mahamat_CV.pdf"
+                      required
+                      className="mt-1"
+                    />
+                  </div>
+
+                  <div>
+                    <Label htmlFor="cv-url" className="text-sm font-medium text-slate-700">
+                      File URL *
+                    </Label>
+                    <Input
+                      id="cv-url"
+                      type="url"
+                      value={cvData.fileUrl}
+                      onChange={(e) => handleCvInputChange("fileUrl", e.target.value)}
+                      placeholder="https://drive.google.com/uc?id=YOUR_FILE_ID or direct PDF link"
+                      required
+                      className="mt-1"
+                    />
+                    <p className="text-xs text-slate-500 mt-1">
+                      For Google Drive: Share your file publicly and use the format above
+                    </p>
+                  </div>
+
+                  <div className="flex gap-4 pt-6">
+                    <Button
+                      type="submit"
+                      disabled={addCvMutation.isPending}
+                      className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 font-medium"
+                    >
+                      {addCvMutation.isPending ? (
+                        <>
+                          <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2" />
+                          Uploading...
+                        </>
+                      ) : (
+                        <>
+                          <Upload className="w-4 h-4 mr-2" />
+                          Upload CV
+                        </>
+                      )}
+                    </Button>
+                    
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => window.location.href = "/"}
+                      className="px-8 py-3"
+                    >
+                      Back to Portfolio
+                    </Button>
+                  </div>
+                </form>
+              )}
             </CardContent>
           </Card>
         </motion.div>
