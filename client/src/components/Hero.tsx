@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Download, ExternalLink } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import type { CvFile } from "@shared/schema";
+import heroBackgroundPhoto from "@assets/photo de profil_1755373199944.png";
 
 export default function Hero() {
   const { data: cvFile } = useQuery<CvFile>({
@@ -35,7 +36,16 @@ export default function Hero() {
   ];
 
   return (
-    <section className="relative min-h-screen flex flex-col bg-gradient-to-br from-blue-600 via-blue-700 to-blue-800 overflow-hidden">
+    <section className="relative min-h-screen flex flex-col overflow-hidden">
+      {/* Background Image with Overlay */}
+      <div className="absolute inset-0">
+        <img 
+          src={heroBackgroundPhoto}
+          alt="Hero Background"
+          className="w-full h-full object-cover object-center"
+        />
+        <div className="absolute inset-0 bg-gradient-to-br from-blue-600/85 via-blue-700/90 to-blue-800/85"></div>
+      </div>
       {/* Navigation Bar */}
       <motion.nav
         initial={{ opacity: 0, y: -20 }}
@@ -66,12 +76,12 @@ export default function Hero() {
       </motion.nav>
 
       {/* Background decoration */}
-      <div className="absolute inset-0 overflow-hidden">
+      <div className="absolute inset-0 overflow-hidden z-10">
         <div className="absolute top-1/4 right-1/4 w-96 h-96 bg-white/5 rounded-full blur-3xl"></div>
         <div className="absolute bottom-1/4 left-1/4 w-80 h-80 bg-white/5 rounded-full blur-3xl"></div>
       </div>
 
-      <div className="container relative z-10 text-center flex-1 flex items-center justify-center">
+      <div className="container relative z-20 text-center flex-1 flex items-center justify-center">
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
