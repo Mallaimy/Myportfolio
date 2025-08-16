@@ -26,7 +26,7 @@ import {
   X,
   ExternalLink,
 } from "lucide-react";
-import type { Project, BlogPost, ContactMessage, InsertProject, InsertBlogPost } from "@shared/schema";
+import type { Project, BlogPost, ContactMessage, InsertProject, InsertBlogPost, CvFile } from "@shared/schema";
 
 export default function AdminDashboard() {
   const { toast } = useToast();
@@ -36,6 +36,9 @@ export default function AdminDashboard() {
   const [isBlogDialogOpen, setIsBlogDialogOpen] = useState(false);
   const [editingProject, setEditingProject] = useState<Project | null>(null);
   const [editingBlogPost, setEditingBlogPost] = useState<BlogPost | null>(null);
+  const [isUploadingCV, setIsUploadingCV] = useState(false);
+  const [cvDialogOpen, setCvDialogOpen] = useState(false);
+  const [cvForm, setCvForm] = useState({ filename: '', fileUrl: '' });
 
   // Queries
   const { data: projects = [], isLoading: projectsLoading } = useQuery<Project[]>({
@@ -53,7 +56,52 @@ export default function AdminDashboard() {
     retry: false,
   });
 
-  // Mutations
+  const { data: cvFiles = [], isLoading: cvLoading } = useQuery<CvFile[]>({
+    queryKey: ["/api/cv/all"],
+    retry: false,
+  });
+
+  // CV Add mutation
+  const handleAddCV = async () => {
+    if (!cvForm.filename || !cvForm.fileUrl) {
+      toast({
+        title: "Error",
+        description: "Please provide both filename and file URL",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    setIsUploadingCV(true);
+    try {
+      await apiRequest('POST', '/api/cv/manual', cvForm);
+      queryClient.invalidateQueries({ queryKey: ["/api/cv/all"] });
+      toast({ title: "Success", description: "CV added successfully" });
+      setCvDialogOpen(false);
+      setCvForm({ filename: '', fileUrl: '' });
+    } catch (error) {
+      if (isUnauthorizedError(error)) {
+        toast({
+          title: "Unauthorized",
+          description: "You are logged out. Logging in again...",
+          variant: "destructive",
+        });
+        setTimeout(() => {
+          window.location.href = "/api/login";
+        }, 500);
+        return;
+      }
+      toast({
+        title: "Error",
+        description: "Failed to add CV",
+        variant: "destructive",
+      });
+    } finally {
+      setIsUploadingCV(false);
+    }
+  };
+
+  // Rest of mutations...
   const createProjectMutation = useMutation({
     mutationFn: async (data: InsertProject) => {
       return await apiRequest("POST", "/api/projects", data);
@@ -326,10 +374,11 @@ export default function AdminDashboard() {
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-4" data-testid="admin-tabs">
+          <TabsList className="grid w-full grid-cols-5" data-testid="admin-tabs">
             <TabsTrigger value="overview" data-testid="tab-overview">Overview</TabsTrigger>
             <TabsTrigger value="projects" data-testid="tab-projects">Projects</TabsTrigger>
             <TabsTrigger value="blog" data-testid="tab-blog">Blog</TabsTrigger>
+            <TabsTrigger value="cv" data-testid="tab-cv">CV</TabsTrigger>
             <TabsTrigger value="messages" data-testid="tab-messages">Messages</TabsTrigger>
           </TabsList>
 
@@ -416,6 +465,15 @@ export default function AdminDashboard() {
                   >
                     <MessageSquare className="w-4 h-4 mr-2" />
                     View Messages
+                  </Button>
+                  <Button
+                    onClick={() => setCvDialogOpen(true)}
+                    className="w-full justify-start"
+                    variant="outline"
+                    data-testid="quick-add-cv"
+                  >
+                    <Upload className="w-4 h-4 mr-2" />
+                    Add CV
                   </Button>
                 </CardContent>
               </Card>
@@ -584,6 +642,110 @@ export default function AdminDashboard() {
             )}
           </TabsContent>
 
+          <TabsContent value="cv" className="space-y-6">
+            <div className="flex justify-between items-center">
+              <h2 className="text-2xl font-bold">CV Management</h2>
+              <Button onClick={() => setCvDialogOpen(true)} data-testid="add-cv-button">
+                <Plus className="w-4 h-4 mr-2" />
+                Add CV
+              </Button>
+            </div>
+
+            {cvLoading ? (
+              <p>Loading CV files...</p>
+            ) : cvFiles.length === 0 ? (
+              <Card>
+                <CardContent className="p-12 text-center">
+                  <FileText className="w-12 h-12 mx-auto text-gray-400 mb-4" />
+                  <p className="text-lg text-gray-600 dark:text-gray-300 mb-4">No CV files uploaded</p>
+                  <Button onClick={() => setCvDialogOpen(true)}>
+                    <Plus className="w-4 h-4 mr-2" />
+                    Add your first CV
+                  </Button>
+                </CardContent>
+              </Card>
+            ) : (
+              <div className="grid gap-6">
+                {cvFiles.map((cvFile) => (
+                  <Card key={cvFile.id} data-testid={`admin-cv-${cvFile.id}`}>
+                    <CardContent className="p-6">
+                      <div className="flex justify-between items-start mb-4">
+                        <div>
+                          <div className="flex items-center space-x-2 mb-2">
+                            <h3 className="text-xl font-bold">{cvFile.filename}</h3>
+                            <Badge variant={cvFile.isActive ? "default" : "secondary"}>
+                              {cvFile.isActive ? "Active" : "Inactive"}
+                            </Badge>
+                          </div>
+                          <p className="text-sm text-gray-500 mb-1">
+                            File: {cvFile.filename}
+                          </p>
+                          <p className="text-sm text-gray-500">
+                            Uploaded: {new Date(cvFile.uploadedAt!).toLocaleDateString()}
+                          </p>
+                        </div>
+                        <div className="flex space-x-2">
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => window.open(cvFile.fileUrl, "_blank")}
+                            data-testid={`view-cv-${cvFile.id}`}
+                          >
+                            <Eye className="w-4 h-4" />
+                          </Button>
+                          {!cvFile.isActive && (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={async () => {
+                                try {
+                                  await apiRequest("PUT", `/api/cv/${cvFile.id}/activate`);
+                                  queryClient.invalidateQueries({ queryKey: ["/api/cv/all"] });
+                                  toast({ title: "Success", description: "CV activated successfully" });
+                                } catch (error) {
+                                  toast({
+                                    title: "Error",
+                                    description: "Failed to activate CV",
+                                    variant: "destructive",
+                                  });
+                                }
+                              }}
+                              data-testid={`activate-cv-${cvFile.id}`}
+                            >
+                              Activate
+                            </Button>
+                          )}
+                          <Button
+                            size="sm"
+                            variant="destructive"
+                            onClick={async () => {
+                              if (confirm("Are you sure you want to delete this CV file?")) {
+                                try {
+                                  await apiRequest("DELETE", `/api/cv/${cvFile.id}`);
+                                  queryClient.invalidateQueries({ queryKey: ["/api/cv/all"] });
+                                  toast({ title: "Success", description: "CV deleted successfully" });
+                                } catch (error) {
+                                  toast({
+                                    title: "Error",
+                                    description: "Failed to delete CV",
+                                    variant: "destructive",
+                                  });
+                                }
+                              }
+                            }}
+                            data-testid={`delete-cv-${cvFile.id}`}
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            )}
+          </TabsContent>
+
           <TabsContent value="messages" className="space-y-6">
             <h2 className="text-2xl font-bold">Contact Messages</h2>
 
@@ -604,19 +766,28 @@ export default function AdminDashboard() {
                       <div className="flex justify-between items-start mb-4">
                         <div>
                           <div className="flex items-center space-x-2 mb-2">
-                            <h3 className="text-lg font-bold">
+                            <h3 className="text-xl font-bold">
                               {message.firstName} {message.lastName}
                             </h3>
                             {!message.isRead && (
-                              <Badge variant="destructive">New</Badge>
+                              <Badge variant="destructive" data-testid={`message-unread-${message.id}`}>
+                                Unread
+                              </Badge>
                             )}
                           </div>
-                          <p className="text-sm text-gray-600 dark:text-gray-300">{message.email}</p>
+                          <p className="text-gray-600 dark:text-gray-300 mb-2">
+                            <strong>Subject:</strong> {message.subject}
+                          </p>
+                          <p className="text-sm text-gray-500 mb-2">
+                            <strong>Email:</strong> {message.email}
+                          </p>
                           {message.company && (
-                            <p className="text-sm text-gray-500">{message.company}</p>
+                            <p className="text-sm text-gray-500 mb-2">
+                              <strong>Company:</strong> {message.company}
+                            </p>
                           )}
                           <p className="text-sm text-gray-500">
-                            {new Date(message.createdAt!).toLocaleDateString()}
+                            Received: {new Date(message.createdAt!).toLocaleDateString()}
                           </p>
                         </div>
                         <div className="flex space-x-2">
@@ -633,16 +804,21 @@ export default function AdminDashboard() {
                           <Button
                             size="sm"
                             variant="destructive"
-                            onClick={() => deleteMessageMutation.mutate(message.id)}
+                            onClick={() => {
+                              if (confirm("Are you sure you want to delete this message?")) {
+                                deleteMessageMutation.mutate(message.id);
+                              }
+                            }}
                             data-testid={`delete-message-${message.id}`}
                           >
                             <Trash2 className="w-4 h-4" />
                           </Button>
                         </div>
                       </div>
-                      <div className="bg-gray-50 dark:bg-slate-800 rounded-lg p-4">
-                        <p className="font-medium mb-2">Subject: {message.subject}</p>
-                        <p className="text-gray-700 dark:text-gray-300">{message.message}</p>
+                      <div className="bg-gray-50 dark:bg-slate-800 p-4 rounded-lg">
+                        <p className="text-gray-700 dark:text-gray-300 whitespace-pre-wrap">
+                          {message.message}
+                        </p>
                       </div>
                     </CardContent>
                   </Card>
@@ -651,37 +827,89 @@ export default function AdminDashboard() {
             )}
           </TabsContent>
         </Tabs>
+
+        {/* CV Dialog */}
+        <Dialog open={cvDialogOpen} onOpenChange={setCvDialogOpen}>
+          <DialogContent className="sm:max-w-[500px]">
+            <DialogHeader>
+              <DialogTitle>Add CV File</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-4">
+              <div>
+                <Label htmlFor="cv-filename">Filename</Label>
+                <Input
+                  id="cv-filename"
+                  value={cvForm.filename}
+                  onChange={(e) => setCvForm(prev => ({ ...prev, filename: e.target.value }))}
+                  placeholder="e.g., Abakar_Mallah_CV.pdf"
+                  data-testid="cv-filename-input"
+                />
+              </div>
+              <div>
+                <Label htmlFor="cv-url">File URL</Label>
+                <Input
+                  id="cv-url"
+                  value={cvForm.fileUrl}
+                  onChange={(e) => setCvForm(prev => ({ ...prev, fileUrl: e.target.value }))}
+                  placeholder="https://example.com/path/to/cv.pdf"
+                  data-testid="cv-url-input"
+                />
+                <p className="text-sm text-gray-500 mt-1">
+                  Upload your CV to a cloud service (Google Drive, Dropbox, etc.) and paste the public URL here.
+                </p>
+              </div>
+              <div className="flex justify-end space-x-2 pt-4">
+                <Button type="button" variant="outline" onClick={() => setCvDialogOpen(false)} data-testid="cv-cancel-button">
+                  Cancel
+                </Button>
+                <Button onClick={handleAddCV} disabled={isUploadingCV} data-testid="cv-submit-button">
+                  {isUploadingCV ? (
+                    <>
+                      <Save className="w-4 h-4 mr-2 animate-spin" />
+                      Adding...
+                    </>
+                  ) : (
+                    <>
+                      <Save className="w-4 h-4 mr-2" />
+                      Add CV
+                    </>
+                  )}
+                </Button>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
+
+        {/* Project Dialog */}
+        <ProjectDialog
+          open={isProjectDialogOpen}
+          onOpenChange={setIsProjectDialogOpen}
+          project={editingProject}
+          onSubmit={(data) => {
+            if (editingProject) {
+              updateProjectMutation.mutate({ id: editingProject.id, data });
+            } else {
+              createProjectMutation.mutate(data);
+            }
+          }}
+          isSubmitting={createProjectMutation.isPending || updateProjectMutation.isPending}
+        />
+
+        {/* Blog Dialog */}
+        <BlogDialog
+          open={isBlogDialogOpen}
+          onOpenChange={setIsBlogDialogOpen}
+          post={editingBlogPost}
+          onSubmit={(data) => {
+            if (editingBlogPost) {
+              updateBlogMutation.mutate({ id: editingBlogPost.id, data });
+            } else {
+              createBlogMutation.mutate(data);
+            }
+          }}
+          isSubmitting={createBlogMutation.isPending || updateBlogMutation.isPending}
+        />
       </div>
-
-      {/* Project Dialog */}
-      <ProjectDialog
-        open={isProjectDialogOpen}
-        onOpenChange={setIsProjectDialogOpen}
-        project={editingProject}
-        onSubmit={(data) => {
-          if (editingProject) {
-            updateProjectMutation.mutate({ id: editingProject.id, data });
-          } else {
-            createProjectMutation.mutate(data);
-          }
-        }}
-        isSubmitting={createProjectMutation.isPending || updateProjectMutation.isPending}
-      />
-
-      {/* Blog Dialog */}
-      <BlogDialog
-        open={isBlogDialogOpen}
-        onOpenChange={setIsBlogDialogOpen}
-        post={editingBlogPost}
-        onSubmit={(data) => {
-          if (editingBlogPost) {
-            updateBlogMutation.mutate({ id: editingBlogPost.id, data });
-          } else {
-            createBlogMutation.mutate(data);
-          }
-        }}
-        isSubmitting={createBlogMutation.isPending || updateBlogMutation.isPending}
-      />
     </div>
   );
 }
@@ -713,52 +941,49 @@ function ProjectDialog({
     featured: false,
   });
 
-  // Reset form when dialog opens/closes or project changes
   React.useEffect(() => {
-    if (open) {
-      if (project) {
-        setFormData({
-          title: project.title,
-          description: project.description,
-          organization: project.organization || "",
-          period: project.period || "",
-          technologies: project.technologies || [],
-          category: project.category || "",
-          imageUrl: project.imageUrl || "",
-          projectUrl: project.projectUrl || "",
-          githubUrl: project.githubUrl || "",
-          featured: project.featured || false,
-        });
-      } else {
-        setFormData({
-          title: "",
-          description: "",
-          organization: "",
-          period: "",
-          technologies: [],
-          category: "",
-          imageUrl: "",
-          projectUrl: "",
-          githubUrl: "",
-          featured: false,
-        });
-      }
+    if (project) {
+      setFormData({
+        title: project.title,
+        description: project.description,
+        organization: project.organization || "",
+        period: project.period || "",
+        technologies: project.technologies || [],
+        category: project.category || "",
+        imageUrl: project.imageUrl || "",
+        projectUrl: project.projectUrl || "",
+        githubUrl: project.githubUrl || "",
+        featured: project.featured || false,
+      });
+    } else {
+      setFormData({
+        title: "",
+        description: "",
+        organization: "",
+        period: "",
+        technologies: [],
+        category: "",
+        imageUrl: "",
+        projectUrl: "",
+        githubUrl: "",
+        featured: false,
+      });
     }
-  }, [open, project]);
+  }, [project, open]);
+
+  const handleTechnologiesChange = (value: string) => {
+    const technologies = value.split(",").map(tech => tech.trim()).filter(tech => tech.length > 0);
+    setFormData(prev => ({ ...prev, technologies }));
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     onSubmit(formData);
   };
 
-  const handleTechnologiesChange = (value: string) => {
-    const technologies = value.split(",").map(tech => tech.trim()).filter(Boolean);
-    setFormData(prev => ({ ...prev, technologies }));
-  };
-
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto" data-testid="project-dialog">
+      <DialogContent className="sm:max-w-[600px] max-h-[80vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{project ? "Edit Project" : "Add New Project"}</DialogTitle>
         </DialogHeader>
@@ -775,12 +1000,12 @@ function ProjectDialog({
               />
             </div>
             <div>
-              <Label htmlFor="category">Category</Label>
+              <Label htmlFor="organization">Organization</Label>
               <Input
-                id="category"
-                value={formData.category || ""}
-                onChange={(e) => setFormData(prev => ({ ...prev, category: e.target.value }))}
-                data-testid="project-category-input"
+                id="organization"
+                value={formData.organization || ""}
+                onChange={(e) => setFormData(prev => ({ ...prev, organization: e.target.value }))}
+                data-testid="project-organization-input"
               />
             </div>
           </div>
@@ -799,22 +1024,22 @@ function ProjectDialog({
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label htmlFor="organization">Organization</Label>
-              <Input
-                id="organization"
-                value={formData.organization || ""}
-                onChange={(e) => setFormData(prev => ({ ...prev, organization: e.target.value }))}
-                data-testid="project-organization-input"
-              />
-            </div>
-            <div>
               <Label htmlFor="period">Period</Label>
               <Input
                 id="period"
                 value={formData.period || ""}
                 onChange={(e) => setFormData(prev => ({ ...prev, period: e.target.value }))}
-                placeholder="e.g., 2023 - 2024"
+                placeholder="e.g., Jan 2024 - Present"
                 data-testid="project-period-input"
+              />
+            </div>
+            <div>
+              <Label htmlFor="category">Category</Label>
+              <Input
+                id="category"
+                value={formData.category || ""}
+                onChange={(e) => setFormData(prev => ({ ...prev, category: e.target.value }))}
+                data-testid="project-category-input"
               />
             </div>
           </div>
@@ -825,12 +1050,22 @@ function ProjectDialog({
               id="technologies"
               value={(formData.technologies || []).join(", ")}
               onChange={(e) => handleTechnologiesChange(e.target.value)}
-              placeholder="e.g., React, Node.js, AWS"
+              placeholder="e.g., React, Node.js, PostgreSQL"
               data-testid="project-technologies-input"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-4">
+            <div>
+              <Label htmlFor="imageUrl">Image URL</Label>
+              <Input
+                id="imageUrl"
+                type="url"
+                value={formData.imageUrl || ""}
+                onChange={(e) => setFormData(prev => ({ ...prev, imageUrl: e.target.value }))}
+                data-testid="project-image-input"
+              />
+            </div>
             <div>
               <Label htmlFor="projectUrl">Project URL</Label>
               <Input
@@ -841,26 +1076,16 @@ function ProjectDialog({
                 data-testid="project-url-input"
               />
             </div>
-            <div>
-              <Label htmlFor="githubUrl">GitHub URL</Label>
-              <Input
-                id="githubUrl"
-                type="url"
-                value={formData.githubUrl || ""}
-                onChange={(e) => setFormData(prev => ({ ...prev, githubUrl: e.target.value }))}
-                data-testid="project-github-input"
-              />
-            </div>
           </div>
 
           <div>
-            <Label htmlFor="imageUrl">Image URL</Label>
+            <Label htmlFor="githubUrl">GitHub URL</Label>
             <Input
-              id="imageUrl"
+              id="githubUrl"
               type="url"
-              value={formData.imageUrl || ""}
-              onChange={(e) => setFormData(prev => ({ ...prev, imageUrl: e.target.value }))}
-              data-testid="project-image-input"
+              value={formData.githubUrl || ""}
+              onChange={(e) => setFormData(prev => ({ ...prev, githubUrl: e.target.value }))}
+              data-testid="project-github-input"
             />
           </div>
 
@@ -868,10 +1093,10 @@ function ProjectDialog({
             <Switch
               id="featured"
               checked={formData.featured || false}
-              onCheckedChange={(checked) => setFormData(prev => ({ ...prev, featured: !!checked }))}
+              onCheckedChange={(checked) => setFormData(prev => ({ ...prev, featured: checked }))}
               data-testid="project-featured-switch"
             />
-            <Label htmlFor="featured">Featured Project</Label>
+            <Label htmlFor="featured">Featured project</Label>
           </div>
 
           <div className="flex justify-end space-x-2 pt-4">
@@ -898,7 +1123,7 @@ function ProjectDialog({
   );
 }
 
-// Blog Dialog Component
+// Blog Dialog Component  
 function BlogDialog({
   open,
   onOpenChange,
@@ -923,80 +1148,81 @@ function BlogDialog({
     readTime: 5,
   });
 
-  // Reset form when dialog opens/closes or post changes
   React.useEffect(() => {
-    if (open) {
-      if (post) {
-        setFormData({
-          title: post.title,
-          slug: post.slug,
-          excerpt: post.excerpt || "",
-          content: post.content,
-          imageUrl: post.imageUrl || "",
-          tags: post.tags || [],
-          published: post.published || false,
-          readTime: post.readTime || 5,
-        });
-      } else {
-        setFormData({
-          title: "",
-          slug: "",
-          excerpt: "",
-          content: "",
-          imageUrl: "",
-          tags: [],
-          published: false,
-          readTime: 5,
-        });
-      }
+    if (post) {
+      setFormData({
+        title: post.title,
+        slug: post.slug,
+        excerpt: post.excerpt || "",
+        content: post.content,
+        imageUrl: post.imageUrl || "",
+        tags: post.tags || [],
+        published: post.published || false,
+        readTime: post.readTime || 5,
+      });
+    } else {
+      setFormData({
+        title: "",
+        slug: "",
+        excerpt: "",
+        content: "",
+        imageUrl: "",
+        tags: [],
+        published: false,
+        readTime: 5,
+      });
     }
-  }, [open, post]);
+  }, [post, open]);
+
+  const handleTagsChange = (value: string) => {
+    const tags = value.split(",").map(tag => tag.trim()).filter(tag => tag.length > 0);
+    setFormData(prev => ({ ...prev, tags }));
+  };
+
+  const generateSlug = (title: string) => {
+    return title
+      .toLowerCase()
+      .replace(/[^\w ]+/g, '')
+      .replace(/ +/g, '-');
+  };
+
+  const handleTitleChange = (title: string) => {
+    const slug = generateSlug(title);
+    setFormData(prev => ({ ...prev, title, slug }));
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     onSubmit(formData);
   };
 
-  const handleTitleChange = (title: string) => {
-    const slug = title.toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/(^-|-$)/g, '');
-    setFormData(prev => ({ ...prev, title, slug }));
-  };
-
-  const handleTagsChange = (value: string) => {
-    const tags = value.split(",").map(tag => tag.trim()).filter(Boolean);
-    setFormData(prev => ({ ...prev, tags }));
-  };
-
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto" data-testid="blog-dialog">
+      <DialogContent className="sm:max-w-[700px] max-h-[80vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>{post ? "Edit Blog Post" : "Write New Blog Post"}</DialogTitle>
+          <DialogTitle>{post ? "Edit Blog Post" : "Create New Blog Post"}</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <Label htmlFor="title">Title *</Label>
-              <Input
-                id="title"
-                value={formData.title}
-                onChange={(e) => handleTitleChange(e.target.value)}
-                required
-                data-testid="blog-title-input"
-              />
-            </div>
-            <div>
-              <Label htmlFor="slug">Slug *</Label>
-              <Input
-                id="slug"
-                value={formData.slug}
-                onChange={(e) => setFormData(prev => ({ ...prev, slug: e.target.value }))}
-                required
-                data-testid="blog-slug-input"
-              />
-            </div>
+          <div>
+            <Label htmlFor="title">Title *</Label>
+            <Input
+              id="title"
+              value={formData.title}
+              onChange={(e) => handleTitleChange(e.target.value)}
+              required
+              data-testid="blog-title-input"
+            />
+          </div>
+
+          <div>
+            <Label htmlFor="slug">Slug *</Label>
+            <Input
+              id="slug"
+              value={formData.slug}
+              onChange={(e) => setFormData(prev => ({ ...prev, slug: e.target.value }))}
+              required
+              data-testid="blog-slug-input"
+            />
           </div>
 
           <div>

@@ -220,6 +220,42 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.post('/api/cv/manual', isAuthenticated, async (req, res) => {
+    try {
+      const { filename, fileUrl } = req.body;
+      if (!filename || !fileUrl) {
+        return res.status(400).json({ message: "Filename and file URL are required" });
+      }
+      const cvFile = await storage.createCvFile({ filename, fileUrl, isActive: true });
+      res.json(cvFile);
+    } catch (error) {
+      console.error("Error adding CV:", error);
+      res.status(500).json({ message: "Failed to add CV" });
+    }
+  });
+
+  app.put('/api/cv/:id/activate', isAuthenticated, async (req, res) => {
+    try {
+      const { id } = req.params;
+      await storage.setActiveCvFile(id);
+      res.json({ message: "CV activated successfully" });
+    } catch (error) {
+      console.error("Error activating CV:", error);
+      res.status(500).json({ message: "Failed to activate CV" });
+    }
+  });
+
+  app.delete('/api/cv/:id', isAuthenticated, async (req, res) => {
+    try {
+      const { id } = req.params;
+      await storage.deleteCvFile(id);
+      res.json({ message: "CV deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting CV:", error);
+      res.status(500).json({ message: "Failed to delete CV" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

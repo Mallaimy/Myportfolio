@@ -22,6 +22,11 @@ export default function Navigation() {
 
   const handleScrollToSection = (href: string) => {
     if (href.startsWith("/#")) {
+      // If we're on admin page, navigate to home first
+      if (location === "/admin") {
+        window.location.href = href;
+        return;
+      }
       const id = href.substring(2);
       const element = document.getElementById(id);
       if (element) {
