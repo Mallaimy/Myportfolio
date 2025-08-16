@@ -29,6 +29,7 @@ export default function Hero() {
     { name: "Experience", id: "experience" },
     { name: "Education", id: "education" },
     { name: "Projects", id: "projects" },
+    { name: "Certifications", id: "certifications" },
     { name: "Volunteer", id: "volunteer" },
     { name: "Contact", id: "footer" },
   ];
