@@ -53,8 +53,8 @@ export default function Hero() {
       >
         <div className="container">
           <div className="flex justify-center">
-            <div className="bg-white/15 backdrop-blur-md rounded-full px-6 py-3 border border-white/30 shadow-2xl shadow-black/10 ring-1 ring-white/20">
-              <div className="flex space-x-6">
+            <div className="bg-white/15 backdrop-blur-md rounded-full px-3 sm:px-6 py-2 sm:py-3 border border-white/30 shadow-2xl shadow-black/10 ring-1 ring-white/20">
+              <div className="flex flex-wrap justify-center gap-2 sm:gap-4 md:gap-6">
                 {navItems.map((item, index) => (
                   <motion.button
                     key={item.id}
@@ -62,7 +62,7 @@ export default function Hero() {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: index * 0.1, duration: 0.6 }}
                     onClick={() => scrollToSection(item.id)}
-                    className="text-white/90 hover:text-white text-sm font-medium transition-all duration-300 hover:scale-105 px-3 py-1 rounded-full hover:bg-white/20 hover:shadow-lg hover:shadow-white/10"
+                    className="text-orange-300 hover:text-orange-200 text-xs sm:text-sm font-medium transition-all duration-300 hover:scale-105 px-2 sm:px-3 py-1 rounded-full hover:bg-white/20 hover:shadow-lg hover:shadow-orange-400/20 whitespace-nowrap"
                   >
                     {item.name}
                   </motion.button>
