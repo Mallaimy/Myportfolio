@@ -1,39 +1,43 @@
 import { Switch, Route } from "wouter";
-import { queryClient } from "./lib/queryClient";
-import { QueryClientProvider } from "@tanstack/react-query";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
-import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/components/ui/ThemeProvider";
-import { useAuth } from "@/hooks/useAuth";
-import NotFound from "@/pages/not-found";
-import Landing from "@/pages/Landing";
 import Home from "@/pages/Home";
-import BlogPost from "@/pages/BlogPost";
 import Admin from "@/pages/Admin";
+import Landing from "@/pages/Landing";
+import NotFound from "@/pages/NotFound";
+import { useAuth } from "@/hooks/useAuth";
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      queryFn: async ({ queryKey }) => {
+        const res = await fetch(queryKey[0] as string, {
+          credentials: "include",
+        });
+        if (!res.ok) {
+          const errorText = await res.text();
+          throw new Error(`${res.status}: ${errorText}`);
+        }
+        return res.json();
+      },
+    },
+  },
+});
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
 
   return (
     <Switch>
-      {/* Public routes */}
-      <Route path="/" component={Home} />
-      <Route path="/blog/:slug" component={BlogPost} />
-      
-      {/* Protected admin route */}
-      <Route path="/admin">
-        {isLoading ? (
-          <div className="min-h-screen flex items-center justify-center">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-aws-blue"></div>
-          </div>
-        ) : isAuthenticated ? (
-          <Admin />
-        ) : (
-          <Landing />
-        )}
-      </Route>
-      
-      {/* Fallback to 404 */}
+      {isLoading || !isAuthenticated ? (
+        <Route path="/" component={Landing} />
+      ) : (
+        <>
+          <Route path="/" component={Home} />
+          <Route path="/admin" component={Admin} />
+        </>
+      )}
       <Route component={NotFound} />
     </Switch>
   );
@@ -43,10 +47,8 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider defaultTheme="light" storageKey="portfolio-theme">
-        <TooltipProvider>
-          <Toaster />
-          <Router />
-        </TooltipProvider>
+        <Router />
+        <Toaster />
       </ThemeProvider>
     </QueryClientProvider>
   );
