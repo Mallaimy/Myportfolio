@@ -15,37 +15,43 @@ export default function Skills() {
       name: "Python",
       icon: Code,
       color: "from-blue-500 to-blue-600",
-      description: "Data analysis, automation, web development"
+      description: "Data development, automation, and backend solutions",
+      proficiency: 90
     },
     {
       name: "SQL",
       icon: Database,
       color: "from-green-500 to-green-600",
-      description: "Database design, queries, optimization"
+      description: "Database design, optimization, and data analysis",
+      proficiency: 85
     },
     {
       name: "Git/GitHub",
       icon: GitBranch,
       color: "from-orange-500 to-orange-600",
-      description: "Version control, collaboration, CI/CD"
+      description: "Version control, collaboration, and DevOps practices",
+      proficiency: 80
     },
     {
       name: "Cisco",
       icon: Network,
       color: "from-blue-600 to-blue-700",
-      description: "Network configuration, routing, switching"
+      description: "Network configuration, routing, switching",
+      proficiency: 75
     },
     {
       name: "FortiGate",
       icon: Shield,
       color: "from-red-500 to-red-600",
-      description: "Firewall configuration, security policies"
+      description: "Firewall configuration, security policies",
+      proficiency: 70
     },
     {
       name: "MS SQL",
       icon: Server,
       color: "from-purple-500 to-purple-600",
-      description: "Server management, database administration"
+      description: "Server management, database administration",
+      proficiency: 80
     }
   ];
 
@@ -59,9 +65,11 @@ export default function Skills() {
           viewport={{ once: true }}
           className="text-center mb-16"
         >
-          <h2 className="heading text-slate-900 mb-4">Technical Skills</h2>
-          <p className="subheading max-w-2xl mx-auto">
-            Technologies and tools I work with to deliver exceptional solutions
+          <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-slate-900 mb-4">
+            Technical <span className="text-blue-600">Skills</span>
+          </h2>
+          <p className="text-lg md:text-xl text-slate-600 leading-relaxed max-w-2xl mx-auto">
+            A comprehensive toolkit of technologies and frameworks I use to build robust, scalable solutions
           </p>
         </motion.div>
 
@@ -74,13 +82,33 @@ export default function Skills() {
               transition={{ duration: 0.6, delay: index * 0.1 }}
               viewport={{ once: true }}
             >
-              <Card className="card-subtle hover:shadow-xl transition-all duration-300 hover:scale-105 group">
-                <CardContent className="p-8 text-center">
-                  <div className={`w-16 h-16 bg-gradient-to-br ${skill.color} rounded-xl flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform`}>
-                    <skill.icon className="w-8 h-8 text-white" />
+              <Card className="bg-white border-0 shadow-lg hover:shadow-xl transition-all duration-300 group">
+                <CardContent className="p-8">
+                  <div className="flex items-start mb-6">
+                    <div className={`w-14 h-14 bg-gradient-to-br ${skill.color} rounded-xl flex items-center justify-center mr-4 group-hover:scale-110 transition-transform`}>
+                      <skill.icon className="w-7 h-7 text-white" />
+                    </div>
+                    <div className="flex-1">
+                      <h3 className="text-xl font-bold text-slate-900 mb-2">{skill.name}</h3>
+                      <p className="text-slate-600 text-sm leading-relaxed">{skill.description}</p>
+                    </div>
                   </div>
-                  <h3 className="text-xl font-bold text-slate-900 mb-2">{skill.name}</h3>
-                  <p className="text-slate-600">{skill.description}</p>
+                  
+                  <div className="space-y-2">
+                    <div className="flex justify-between items-center">
+                      <span className="text-sm font-medium text-slate-700">Proficiency</span>
+                      <span className="text-sm font-bold text-blue-600">{skill.proficiency}%</span>
+                    </div>
+                    <div className="w-full bg-gray-200 rounded-full h-2.5">
+                      <motion.div 
+                        initial={{ width: 0 }}
+                        whileInView={{ width: `${skill.proficiency}%` }}
+                        transition={{ duration: 1.5, delay: index * 0.1 }}
+                        viewport={{ once: true }}
+                        className="bg-blue-600 h-2.5 rounded-full"
+                      ></motion.div>
+                    </div>
+                  </div>
                 </CardContent>
               </Card>
             </motion.div>

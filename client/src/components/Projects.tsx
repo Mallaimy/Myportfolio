@@ -10,26 +10,29 @@ export default function Projects() {
     {
       id: 1,
       title: "Cloud Infrastructure Automation",
-      description: "Automated AWS infrastructure deployment using Terraform and CI/CD pipelines for improved scalability and reliability.",
-      technologies: ["AWS", "Terraform", "CI/CD", "Python"],
+      description: "Automated deployment pipeline for cloud resources using Infrastructure as Code principles.",
+      technologies: ["AWS", "Terraform", "Python", "Docker"],
       type: "Infrastructure",
-      status: "Coming Soon"
+      status: "In Progress",
+      statusColor: "bg-orange-100 text-orange-800"
     },
     {
       id: 2,
       title: "Data Analytics Dashboard",
-      description: "Interactive dashboard for real-time data visualization and business intelligence reporting using modern web technologies.",
-      technologies: ["Python", "SQL", "React", "Chart.js"],
+      description: "Real-time analytics platform for operational data visualization and reporting.",
+      technologies: ["Python", "SQL", "React", "D3.js"],
       type: "Data Science",
-      status: "Coming Soon"
+      status: "Planning",
+      statusColor: "bg-blue-100 text-blue-800"
     },
     {
       id: 3,
       title: "Network Monitoring System",
-      description: "Comprehensive network monitoring solution with automated alerting and performance analytics for enterprise environments.",
-      technologies: ["Python", "Cisco", "SNMP", "MongoDB"],
+      description: "Comprehensive network monitoring solution with automated alerting and reporting.",
+      technologies: ["Python", "SNMP", "Grafana", "InfluxDB"],
       type: "Network",
-      status: "Coming Soon"
+      status: "Concept",
+      statusColor: "bg-gray-100 text-gray-800"
     }
   ];
 
@@ -43,9 +46,11 @@ export default function Projects() {
           viewport={{ once: true }}
           className="text-center mb-16"
         >
-          <h2 className="heading text-slate-900 mb-4">Featured Projects</h2>
-          <p className="subheading max-w-2xl mx-auto">
-            Showcasing innovative solutions in cloud architecture, data analysis, and network management
+          <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-slate-900 mb-4">
+            Featured <span className="text-blue-600">Projects</span>
+          </h2>
+          <p className="text-lg md:text-xl text-slate-600 leading-relaxed max-w-2xl mx-auto">
+            Innovative solutions showcasing technical expertise and problem-solving capabilities
           </p>
         </motion.div>
 
@@ -58,32 +63,31 @@ export default function Projects() {
               transition={{ duration: 0.6, delay: index * 0.1 }}
               viewport={{ once: true }}
             >
-              <Card className="card-subtle hover:shadow-xl transition-all duration-300 hover:scale-105 h-full">
+              <Card className="bg-white border-0 shadow-lg hover:shadow-xl transition-all duration-300 h-full">
                 <CardContent className="p-8">
-                  <div className="flex justify-between items-start mb-4">
-                    <Badge variant="secondary">{project.type}</Badge>
-                    <Badge variant="outline" className="text-orange-600 border-orange-600">
+                  <div className="flex justify-between items-start mb-6">
+                    <div className={`px-3 py-1 rounded-full text-sm font-medium ${project.statusColor}`}>
                       {project.status}
-                    </Badge>
+                    </div>
                   </div>
                   
                   <h3 className="text-xl font-bold text-slate-900 mb-3">{project.title}</h3>
                   <p className="text-slate-600 mb-6 leading-relaxed">{project.description}</p>
                   
-                  <div className="flex flex-wrap gap-2 mb-6">
+                  <div className="flex flex-wrap gap-2 mb-8">
                     {project.technologies.map((tech, techIndex) => (
-                      <Badge key={techIndex} variant="outline" className="text-xs">
+                      <Badge key={techIndex} variant="outline" className="text-xs bg-gray-50 text-gray-700 border-gray-200">
                         {tech}
                       </Badge>
                     ))}
                   </div>
                   
-                  <div className="flex gap-3">
-                    <Button variant="outline" size="sm" disabled className="flex-1">
+                  <div className="flex gap-3 mt-auto">
+                    <Button variant="outline" size="sm" disabled className="flex-1 text-gray-400 border-gray-200">
                       <ExternalLink className="w-4 h-4 mr-2" />
-                      Live Demo
+                      Demo
                     </Button>
-                    <Button variant="outline" size="sm" disabled className="flex-1">
+                    <Button variant="outline" size="sm" disabled className="flex-1 text-gray-400 border-gray-200">
                       <Github className="w-4 h-4 mr-2" />
                       Code
                     </Button>

@@ -41,55 +41,89 @@ export default function Experience() {
           viewport={{ once: true }}
           className="text-center mb-16"
         >
-          <h2 className="heading text-slate-900 mb-4">Work Experience</h2>
-          <p className="subheading max-w-2xl mx-auto">
-            Professional journey building expertise in IT support, data analysis, and cloud solutions
+          <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-slate-900 mb-4">
+            Professional <span className="text-blue-600">Experience</span>
+          </h2>
+          <p className="text-lg md:text-xl text-slate-600 leading-relaxed max-w-2xl mx-auto">
+            A track record of delivering impactful solutions in challenging environments
           </p>
         </motion.div>
 
-        <div className="max-w-4xl mx-auto space-y-8">
-          {experiences.map((experience, index) => (
-            <motion.div
-              key={index}
-              initial={{ opacity: 0, x: index % 2 === 0 ? -50 : 50 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.8, delay: index * 0.2 }}
-              viewport={{ once: true }}
-            >
-              <Card className="card-subtle hover:shadow-xl transition-all duration-300">
-                <CardContent className="p-8">
-                  <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-4">
-                    <div className="flex items-center mb-2 md:mb-0">
-                      <div className="w-12 h-12 bg-slate-100 rounded-lg flex items-center justify-center mr-4">
-                        <Building className="w-6 h-6 text-slate-600" />
+        <div className="max-w-4xl mx-auto relative">
+          {/* Timeline line */}
+          <div className="absolute left-8 top-8 bottom-8 w-0.5 bg-blue-200"></div>
+          
+          <div className="space-y-12">
+            {experiences.map((experience, index) => (
+              <motion.div
+                key={index}
+                initial={{ opacity: 0, x: -50 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.8, delay: index * 0.2 }}
+                viewport={{ once: true }}
+                className="relative"
+              >
+                {/* Timeline dot */}
+                <div className="absolute left-6 top-8 w-4 h-4 bg-blue-600 rounded-full border-4 border-white shadow-lg z-10"></div>
+                
+                <div className="ml-20">
+                  <Card className="bg-white border-0 shadow-lg hover:shadow-xl transition-all duration-300">
+                    <CardContent className="p-8">
+                      <div className="flex flex-col md:flex-row md:items-start md:justify-between mb-6">
+                        <div className="mb-4 md:mb-0">
+                          <h3 className="text-2xl font-bold text-slate-900 mb-1">{experience.role}</h3>
+                          <div className="flex items-center text-slate-600 mb-2">
+                            <Building className="w-4 h-4 mr-2" />
+                            <span className="text-lg">{experience.company}</span>
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <div className="inline-block bg-orange-100 text-orange-800 px-3 py-1 rounded-full text-sm font-medium mb-2">
+                            {experience.period}
+                          </div>
+                          <div>
+                            <Badge variant="secondary" className="text-xs">{experience.type}</Badge>
+                          </div>
+                        </div>
                       </div>
-                      <div>
-                        <h3 className="text-xl font-bold text-slate-900">{experience.role}</h3>
-                        <p className="text-lg text-slate-600">{experience.company}</p>
+                      
+                      <p className="text-slate-600 mb-6 leading-relaxed">
+                        {experience.description}
+                      </p>
+                      
+                      {experience.role === "IT Support" && (
+                        <div className="mb-6">
+                          <h4 className="font-semibold text-slate-900 mb-3">Key Achievements:</h4>
+                          <ul className="space-y-2 text-slate-600">
+                            <li className="flex items-start">
+                              <span className="w-2 h-2 bg-orange-500 rounded-full mt-2 mr-3 flex-shrink-0"></span>
+                              Maintained 99.5% system uptime for critical operations
+                            </li>
+                            <li className="flex items-start">
+                              <span className="w-2 h-2 bg-orange-500 rounded-full mt-2 mr-3 flex-shrink-0"></span>
+                              Implemented network security protocols
+                            </li>
+                            <li className="flex items-start">
+                              <span className="w-2 h-2 bg-orange-500 rounded-full mt-2 mr-3 flex-shrink-0"></span>
+                              Provided technical training to staff members
+                            </li>
+                          </ul>
+                        </div>
+                      )}
+                      
+                      <div className="flex flex-wrap gap-2">
+                        {experience.technologies.map((tech, techIndex) => (
+                          <Badge key={techIndex} variant="outline" className="text-xs bg-blue-50 text-blue-700 border-blue-200">
+                            {tech}
+                          </Badge>
+                        ))}
                       </div>
-                    </div>
-                    <div className="flex items-center text-slate-500">
-                      <Calendar className="w-4 h-4 mr-2" />
-                      <span className="text-sm font-medium">{experience.period}</span>
-                      <Badge variant="secondary" className="ml-2">{experience.type}</Badge>
-                    </div>
-                  </div>
-                  
-                  <p className="text-slate-600 mb-4 leading-relaxed">
-                    {experience.description}
-                  </p>
-                  
-                  <div className="flex flex-wrap gap-2">
-                    {experience.technologies.map((tech, techIndex) => (
-                      <Badge key={techIndex} variant="outline" className="text-xs">
-                        {tech}
-                      </Badge>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
-            </motion.div>
-          ))}
+                    </CardContent>
+                  </Card>
+                </div>
+              </motion.div>
+            ))}
+          </div>
         </div>
       </div>
     </section>
