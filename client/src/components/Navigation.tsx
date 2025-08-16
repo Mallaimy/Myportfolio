@@ -2,9 +2,8 @@ import { useState } from "react";
 import { Link, useLocation } from "wouter";
 import { useTheme } from "./ui/ThemeProvider";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { useAuth } from "@/hooks/useAuth";
-import { Moon, Sun, Menu, LogIn, LogOut } from "lucide-react";
+import { Home, User, FolderOpen, BookOpen, Mail, Settings, Moon, Sun, LogIn, LogOut, Menu } from "lucide-react";
 
 export default function Navigation() {
   const [location] = useLocation();
@@ -13,11 +12,11 @@ export default function Navigation() {
   const [isOpen, setIsOpen] = useState(false);
 
   const navItems = [
-    { href: "/", label: "Home" },
-    { href: "/#about", label: "About" },
-    { href: "/#projects", label: "Projects" },
-    { href: "/#blog", label: "Blog" },
-    { href: "/#contact", label: "Contact" },
+    { href: "/", label: "Home", icon: Home },
+    { href: "/#about", label: "About", icon: User },
+    { href: "/#projects", label: "Projects", icon: FolderOpen },
+    { href: "/#blog", label: "Blog", icon: BookOpen },
+    { href: "/#contact", label: "Contact", icon: Mail },
   ];
 
   const handleScrollToSection = (href: string) => {
@@ -42,120 +41,119 @@ export default function Navigation() {
   };
 
   return (
-    <nav className="fixed top-0 w-full bg-white/80 dark:bg-slate-950/80 backdrop-blur-md border-b border-gray-200 dark:border-gray-800 z-50" data-testid="navigation">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-16">
-          <div className="flex-shrink-0">
-            <Link href="/" data-testid="link-home">
-              <h1 className="text-xl font-bold text-aws-blue dark:text-white cursor-pointer">
-                Abakar M. Mallah
-              </h1>
-            </Link>
-          </div>
-
-          {/* Desktop Navigation */}
-          <div className="hidden md:block">
-            <div className="ml-10 flex items-baseline space-x-8">
-              {navItems.map((item) => (
-                <button
-                  key={item.href}
-                  onClick={() => handleScrollToSection(item.href)}
-                  className={`nav-link ${isActive(item.href) ? "active" : ""}`}
-                  data-testid={`nav-${item.label.toLowerCase()}`}
-                >
-                  {item.label}
-                </button>
-              ))}
-              {isAuthenticated ? (
-                <Link href="/admin" data-testid="link-admin">
-                  <Button variant="default" size="sm">
-                    Admin
-                  </Button>
-                </Link>
-              ) : (
-                <Button
-                  variant="default"
-                  size="sm"
-                  onClick={() => window.location.href = "/api/login"}
-                  data-testid="button-login"
-                >
-                  <LogIn className="w-4 h-4 mr-2" />
-                  Login
-                </Button>
-              )}
-            </div>
-          </div>
-
-          {/* Dark Mode Toggle & Mobile Menu */}
-          <div className="flex items-center space-x-4">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setTheme(theme === "light" ? "dark" : "light")}
-              data-testid="button-theme-toggle"
-            >
-              {theme === "light" ? (
-                <Moon className="h-4 w-4" />
-              ) : (
-                <Sun className="h-4 w-4" />
-              )}
-            </Button>
-
-            {/* Mobile menu */}
-            <div className="md:hidden">
-              <Sheet open={isOpen} onOpenChange={setIsOpen}>
-                <SheetTrigger asChild>
-                  <Button variant="ghost" size="sm" data-testid="button-mobile-menu">
-                    <Menu className="h-4 w-4" />
-                  </Button>
-                </SheetTrigger>
-                <SheetContent side="right" className="w-[300px] sm:w-[400px]">
-                  <div className="flex flex-col space-y-4 mt-8">
-                    {navItems.map((item) => (
-                      <button
-                        key={item.href}
-                        onClick={() => handleScrollToSection(item.href)}
-                        className="mobile-nav-link text-left"
-                        data-testid={`mobile-nav-${item.label.toLowerCase()}`}
-                      >
-                        {item.label}
-                      </button>
-                    ))}
-                    {isAuthenticated ? (
-                      <>
-                        <Link href="/admin" data-testid="mobile-link-admin">
-                          <Button variant="default" className="w-full">
-                            Admin Panel
-                          </Button>
-                        </Link>
-                        <Button
-                          variant="outline"
-                          className="w-full"
-                          onClick={() => window.location.href = "/api/logout"}
-                          data-testid="mobile-button-logout"
-                        >
-                          <LogOut className="w-4 h-4 mr-2" />
-                          Logout
-                        </Button>
-                      </>
-                    ) : (
-                      <Button
-                        variant="default"
-                        className="w-full"
-                        onClick={() => window.location.href = "/api/login"}
-                        data-testid="mobile-button-login"
-                      >
-                        <LogIn className="w-4 h-4 mr-2" />
-                        Login
-                      </Button>
-                    )}
-                  </div>
-                </SheetContent>
-              </Sheet>
-            </div>
-          </div>
-        </div>
+    <>
+      {/* Mobile Header */}
+      <div className="md:hidden fixed top-0 left-0 right-0 h-16 glassmorphism z-50 flex items-center justify-between px-4">
+        <Link href="/" data-testid="link-home">
+          <h1 className="text-lg font-bold text-primary text-glow">
+            AM
+          </h1>
+        </Link>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => setIsOpen(!isOpen)}
+          data-testid="button-mobile-menu"
+          className="text-white hover:text-primary"
+        >
+          <Menu className="h-5 w-5" />
+        </Button>
       </div>
-    </nav>
+
+      {/* Sidebar Navigation */}
+      <nav className={`fixed left-0 top-0 h-screen w-20 md:w-72 glassmorphism z-40 flex flex-col transition-transform duration-300 ${isOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}`} data-testid="navigation">
+        {/* Logo */}
+        <div className="p-6 border-b border-white/10">
+          <Link href="/" data-testid="link-home">
+            <h1 className="text-2xl font-bold text-primary text-glow hidden md:block">
+              Abakar M. Mallah
+            </h1>
+            <h1 className="text-2xl font-bold text-primary text-glow md:hidden text-center">
+              AM
+            </h1>
+          </Link>
+        </div>
+
+        {/* Navigation Items */}
+        <div className="flex-1 px-4 py-6 space-y-2">
+          {navItems.map((item) => {
+            const IconComponent = item.icon;
+            return (
+              <button
+                key={item.href}
+                onClick={() => {
+                  handleScrollToSection(item.href);
+                  setIsOpen(false);
+                }}
+                className={`w-full flex items-center px-4 py-3 rounded-lg transition-all duration-200 group ${
+                  isActive(item.href) 
+                    ? 'bg-primary-light text-primary neon-glow' 
+                    : 'text-gray-300 hover:text-primary hover:bg-white/5'
+                }`}
+                data-testid={`nav-${item.label.toLowerCase()}`}
+              >
+                <IconComponent className="w-5 h-5 flex-shrink-0" />
+                <span className="ml-3 hidden md:block font-medium">{item.label}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Bottom Actions */}
+        <div className="p-4 border-t border-white/10 space-y-2">
+          {isAuthenticated ? (
+            <>
+              <Link href="/admin" data-testid="link-admin">
+                <Button className="w-full bg-primary hover:bg-primary-dark text-black font-medium">
+                  <Settings className="w-4 h-4 md:mr-2" />
+                  <span className="hidden md:inline">Admin</span>
+                </Button>
+              </Link>
+              <Button
+                variant="outline"
+                className="w-full border-gray-600 text-gray-300 hover:text-white"
+                onClick={() => window.location.href = "/api/logout"}
+                data-testid="button-logout"
+              >
+                <LogOut className="w-4 h-4 md:mr-2" />
+                <span className="hidden md:inline">Logout</span>
+              </Button>
+            </>
+          ) : (
+            <Button
+              className="w-full bg-secondary hover:bg-secondary-dark text-black font-medium"
+              onClick={() => window.location.href = "/api/login"}
+              data-testid="button-login"
+            >
+              <LogIn className="w-4 h-4 md:mr-2" />
+              <span className="hidden md:inline">Login</span>
+            </Button>
+          )}
+          
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setTheme(theme === "light" ? "dark" : "light")}
+            data-testid="button-theme-toggle"
+            className="w-full text-gray-300 hover:text-white"
+          >
+            {theme === "light" ? (
+              <Moon className="h-4 w-4 md:mr-2" />
+            ) : (
+              <Sun className="h-4 w-4 md:mr-2" />
+            )}
+            <span className="hidden md:inline">Theme</span>
+          </Button>
+        </div>
+      </nav>
+
+      {/* Mobile Overlay */}
+      {isOpen && (
+        <div 
+          className="md:hidden fixed inset-0 bg-black/50 z-30" 
+          onClick={() => setIsOpen(false)}
+        />
+      )}
+    </>
   );
 }

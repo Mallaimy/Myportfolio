@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Download, Mail, CheckCircle } from "lucide-react";
+import { Download, Mail, CheckCircle, Sparkles, Zap, Cloud } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import type { CvFile } from "@shared/schema";
 
@@ -24,94 +24,116 @@ export default function HeroSection() {
   };
 
   return (
-    <section id="home" className="pt-16 min-h-screen flex items-center" data-testid="hero-section">
-      {/* Background */}
-      <div className="absolute inset-0 bg-gradient-to-br from-aws-blue/5 to-slate-100 dark:from-aws-blue/10 dark:to-slate-900"></div>
-      <div className="absolute inset-0 opacity-5">
-        <div className="grid grid-cols-8 gap-4 h-full p-8">
-          {Array.from({ length: 8 }).map((_, i) => (
-            <div
-              key={i}
-              className={`bg-aws-blue rounded-lg transform ${
-                i % 3 === 0 ? "rotate-12" : i % 3 === 1 ? "-rotate-6" : "rotate-45"
-              }`}
-            ></div>
-          ))}
-        </div>
+    <section id="home" className="md:ml-72 min-h-screen flex items-center relative overflow-hidden" data-testid="hero-section">
+      {/* Animated Background Elements */}
+      <div className="absolute inset-0">
+        {Array.from({ length: 20 }).map((_, i) => (
+          <div
+            key={i}
+            className="absolute animate-pulse"
+            style={{
+              left: `${Math.random() * 100}%`,
+              top: `${Math.random() * 100}%`,
+              animationDelay: `${Math.random() * 2}s`,
+              animationDuration: `${2 + Math.random() * 3}s`
+            }}
+          >
+            <div className="w-2 h-2 bg-primary-light rounded-full"></div>
+          </div>
+        ))}
       </div>
 
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
-        <div className="grid lg:grid-cols-2 gap-12 items-center">
-          <div className="text-center lg:text-left">
-            <Badge variant="secondary" className="mb-6 bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300" data-testid="status-badge">
-              <CheckCircle className="w-4 h-4 mr-2" />
-              Available for new opportunities
-            </Badge>
+      <div className="relative w-full px-6 md:px-12 py-20">
+        {/* Status Badge */}
+        <div className="mb-8">
+          <Badge className="glassmorphism border-success text-success px-6 py-3 text-lg font-medium neon-glow" data-testid="status-badge">
+            <Sparkles className="w-5 h-5 mr-3" />
+            Available for new opportunities
+          </Badge>
+        </div>
 
-            <h1 className="text-4xl md:text-6xl font-bold leading-tight mb-6" data-testid="hero-title">
-              <span className="text-gray-900 dark:text-white">Abakar Mahamat</span>
-              <br />
-              <span className="text-aws-blue">Mallah</span>
-            </h1>
-
-            <h2 className="text-xl md:text-2xl text-gray-600 dark:text-gray-300 font-medium mb-4" data-testid="hero-subtitle">
-              Junior Cloud Solution Architect
-            </h2>
-
-            <p className="text-lg text-gray-600 dark:text-gray-300 mb-8 max-w-lg" data-testid="hero-description">
-              AWS Certified Cloud Practitioner specializing in data development and IT infrastructure solutions.
-              Passionate about leveraging cloud technologies to solve complex business challenges.
-            </p>
-
-            {/* AWS Certification Badge */}
-            <div className="flex flex-wrap items-center gap-4 mb-8 justify-center lg:justify-start">
-              <div className="flex items-center bg-aws-orange/10 border border-aws-orange/20 rounded-lg px-4 py-3" data-testid="aws-certification">
-                <img
-                  src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?ixlib=rb-4.0.3&auto=format&fit=crop&w=60&h=60"
-                  alt="AWS Certification Badge"
-                  className="w-12 h-12 rounded-lg mr-3"
-                />
-                <div>
-                  <div className="font-semibold text-aws-orange">AWS Certified</div>
-                  <div className="text-sm text-gray-600 dark:text-gray-300">Cloud Practitioner</div>
-                  <div className="text-xs text-gray-500">Valid until Aug 2028</div>
+        {/* Main Content Grid */}
+        <div className="grid lg:grid-cols-12 gap-8 items-start">
+          {/* Left Column - Name and Title */}
+          <div className="lg:col-span-7">
+            <div className="space-y-6">
+              <h1 className="text-5xl md:text-7xl lg:text-8xl font-bold leading-none" data-testid="hero-title">
+                <div className="text-white text-glow">Abakar</div>
+                <div className="text-primary text-glow">Mahamat</div>
+                <div className="text-secondary text-glow">Mallah</div>
+              </h1>
+              
+              <div className="flex items-center space-x-4">
+                <div className="h-px bg-gradient-to-r from-primary to-secondary flex-1"></div>
+                <div className="glassmorphism px-6 py-3 rounded-full">
+                  <h2 className="text-xl font-semibold text-white" data-testid="hero-subtitle">
+                    Cloud Solution Architect
+                  </h2>
                 </div>
+                <div className="h-px bg-gradient-to-r from-secondary to-accent flex-1"></div>
               </div>
-            </div>
-
-            {/* CTA Buttons */}
-            <div className="flex flex-wrap gap-4 justify-center lg:justify-start">
-              <Button
-                onClick={handleDownloadCV}
-                className="bg-aws-blue hover:bg-aws-dark"
-                data-testid="button-download-cv"
-              >
-                <Download className="w-4 h-4 mr-2" />
-                Download CV
-              </Button>
-              <Button
-                variant="outline"
-                onClick={handleScrollToContact}
-                className="border-aws-blue text-aws-blue hover:bg-aws-blue hover:text-white"
-                data-testid="button-contact"
-              >
-                <Mail className="w-4 h-4 mr-2" />
-                Get In Touch
-              </Button>
             </div>
           </div>
 
-          {/* Professional image */}
-          <div className="relative">
-            <div className="relative z-10">
-              <img
-                src="https://images.unsplash.com/photo-1560472354-b33ff0c44a43?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=600"
-                alt="Professional cloud architect working"
-                className="rounded-2xl shadow-2xl w-full h-auto"
-                data-testid="hero-image"
-              />
+          {/* Right Column - Info Cards */}
+          <div className="lg:col-span-5 space-y-6">
+            {/* Description Card */}
+            <div className="glassmorphism p-6 rounded-2xl">
+              <p className="text-gray-300 text-lg leading-relaxed" data-testid="hero-description">
+                AWS Certified Cloud Practitioner specializing in data development and IT infrastructure solutions.
+                Passionate about leveraging cloud technologies to solve complex business challenges.
+              </p>
             </div>
-            <div className="absolute -bottom-6 -right-6 bg-aws-blue/10 dark:bg-aws-blue/20 rounded-2xl w-full h-full -z-10"></div>
+
+            {/* AWS Certification Card */}
+            <div className="glassmorphism p-6 rounded-2xl border border-accent/30" data-testid="aws-certification">
+              <div className="flex items-center space-x-4">
+                <div className="p-3 bg-accent-light rounded-xl">
+                  <Cloud className="w-8 h-8 text-accent" />
+                </div>
+                <div>
+                  <div className="font-bold text-accent text-lg">AWS Certified</div>
+                  <div className="text-gray-300">Cloud Practitioner</div>
+                  <div className="text-gray-400 text-sm">Valid until Aug 2028</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Bottom Section - Skills & CTA */}
+        <div className="mt-16 grid md:grid-cols-2 gap-8 items-end">
+          {/* Skills Preview */}
+          <div className="space-y-4">
+            <h3 className="text-xl font-semibold text-white mb-4">Core Technologies</h3>
+            <div className="flex flex-wrap gap-3">
+              {['AWS', 'Python', 'Docker', 'Kubernetes', 'Terraform', 'React'].map((skill, i) => (
+                <div key={skill} className="glassmorphism px-4 py-2 rounded-full text-sm font-medium text-gray-300 hover:text-primary hover:neon-glow transition-all cursor-pointer">
+                  {skill}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* CTA Buttons */}
+          <div className="flex flex-wrap gap-4 justify-start md:justify-end">
+            <Button
+              onClick={handleDownloadCV}
+              className="bg-primary hover:bg-primary-dark text-black font-bold px-8 py-4 text-lg neon-glow"
+              data-testid="button-download-cv"
+            >
+              <Download className="w-5 h-5 mr-3" />
+              Download CV
+            </Button>
+            <Button
+              variant="outline"
+              onClick={handleScrollToContact}
+              className="border-2 border-secondary text-secondary hover:bg-secondary hover:text-black font-bold px-8 py-4 text-lg glassmorphism"
+              data-testid="button-contact"
+            >
+              <Mail className="w-5 h-5 mr-3" />
+              Get In Touch
+            </Button>
           </div>
         </div>
       </div>

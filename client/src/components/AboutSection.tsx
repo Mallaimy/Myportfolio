@@ -1,6 +1,6 @@
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
-import { MapPin, Phone, Mail, Briefcase } from "lucide-react";
+import { MapPin, Phone, Mail, Briefcase, User, Code, Database, Sparkles } from "lucide-react";
 
 export default function AboutSection() {
   const contactInfo = [
@@ -26,13 +26,21 @@ export default function AboutSection() {
   ];
 
   return (
-    <section id="about" className="py-20 bg-gray-50 dark:bg-slate-900" data-testid="about-section">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section id="about" className="md:ml-72 py-20 px-6 md:px-12" data-testid="about-section">
+      <div className="max-w-6xl mx-auto">
         <div className="text-center mb-16">
-          <h2 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-4" data-testid="about-title">
-            About Me
+          <div className="flex items-center justify-center mb-6">
+            <div className="h-px bg-gradient-to-r from-transparent via-secondary to-transparent flex-1"></div>
+            <div className="px-6">
+              <User className="w-8 h-8 text-secondary" />
+            </div>
+            <div className="h-px bg-gradient-to-r from-transparent via-secondary to-transparent flex-1"></div>
+          </div>
+          
+          <h2 className="text-4xl md:text-6xl font-bold text-white text-glow mb-6" data-testid="about-title">
+            About <span className="text-secondary">Me</span>
           </h2>
-          <p className="text-lg text-gray-600 dark:text-gray-300 max-w-2xl mx-auto" data-testid="about-subtitle">
+          <p className="text-xl text-gray-300 max-w-3xl mx-auto" data-testid="about-subtitle">
             A dedicated IT professional with expertise in cloud architecture, data development, and infrastructure management.
           </p>
         </div>
@@ -59,7 +67,7 @@ export default function AboutSection() {
             <div className="grid sm:grid-cols-2 gap-4 mt-8">
               {contactInfo.map((item, index) => (
                 <div key={index} className="flex items-center text-gray-600 dark:text-gray-300" data-testid={`contact-info-${index}`}>
-                  <item.icon className="text-aws-blue mr-3 w-5 h-5" />
+                  <item.icon className="text-primary mr-3 w-5 h-5" />
                   <span>{item.label}</span>
                 </div>
               ))}
@@ -98,8 +106,8 @@ export default function AboutSection() {
                 <Card className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-gray-700">
                   <CardContent className="p-4">
                     <div className="flex items-center">
-                      <div className="w-12 h-12 bg-aws-orange/10 rounded-lg flex items-center justify-center mr-4">
-                        <i className="fab fa-aws text-aws-orange text-xl"></i>
+                      <div className="w-12 h-12 bg-accent-light rounded-xl flex items-center justify-center mr-4 glassmorphism">
+                        <Sparkles className="text-accent w-6 h-6" />
                       </div>
                       <div>
                         <div className="font-semibold text-gray-900 dark:text-white" data-testid="certification-title">

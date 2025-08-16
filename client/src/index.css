@@ -52,10 +52,16 @@
   --tracking-normal: 0em;
   --spacing: 0.25rem;
   
-  /* AWS Brand Colors */
-  --aws-blue: hsl(214.8, 81.8%, 39.6%);
-  --aws-dark: hsl(215.4, 25.0%, 18.8%);
-  --aws-orange: hsl(39.0, 100%, 50%);
+  /* Modern Brand Colors */
+  --primary: hsl(280, 100%, 50%); /* Neon Purple */
+  --primary-dark: hsl(280, 80%, 40%);
+  --primary-light: hsla(280, 100%, 50%, 0.2);
+  --secondary: hsl(180, 100%, 50%); /* Neon Cyan */
+  --secondary-dark: hsl(180, 80%, 40%);
+  --secondary-light: hsla(180, 100%, 50%, 0.2);
+  --accent: hsl(45, 100%, 50%); /* Neon Yellow */
+  --accent-light: hsla(45, 100%, 50%, 0.2);
+  --success: hsl(120, 100%, 50%); /* Neon Green */
   --slate-850: hsl(215.3, 25.0%, 19.6%);
   --slate-950: hsl(222.2, 84.0%, 4.9%);
 }
@@ -113,55 +119,69 @@
   }
 
   body {
-    @apply font-sans antialiased bg-background text-foreground;
+    @apply font-sans antialiased bg-slate-950 text-white;
   }
   
   html {
     scroll-behavior: smooth;
   }
+  
+  /* Modern background */
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle at 20% 50%, rgba(128, 0, 255, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(0, 255, 255, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 40% 80%, rgba(255, 255, 0, 0.2) 0%, transparent 50%);
+    z-index: -1;
+    pointer-events: none;
+  }
 }
 
 @layer components {
-  /* Navigation Styles */
+  /* Modern Navigation Styles */
   .nav-link {
-    @apply text-gray-700 dark:text-gray-300 hover:text-aws-blue dark:hover:text-aws-blue font-medium transition-colors duration-200 py-2 px-4 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer;
+    @apply text-gray-300 hover:text-primary font-medium transition-all duration-200 py-2 px-4 rounded-lg hover:bg-white/5 cursor-pointer;
   }
   
   .nav-link.active {
-    @apply text-aws-blue;
-    background-color: rgba(13, 67, 159, 0.1);
+    @apply text-primary bg-primary-light neon-glow;
   }
   
   .mobile-nav-link {
-    @apply block px-3 py-2 text-gray-700 dark:text-gray-300 hover:text-aws-blue dark:hover:text-aws-blue hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors cursor-pointer;
+    @apply block px-3 py-2 text-gray-300 hover:text-primary hover:bg-white/5 rounded-lg transition-colors cursor-pointer;
   }
   
-  /* Skill and Tag Styles */
+  /* Modern Skill and Tag Styles */
   .skill-tag {
-    @apply text-aws-blue px-3 py-1 rounded-full text-sm font-medium;
-    background-color: rgba(13, 67, 159, 0.1);
+    @apply text-primary px-4 py-2 rounded-full text-sm font-medium glassmorphism;
+    border: 1px solid var(--primary-light);
   }
   
   .tech-tag {
-    @apply bg-gray-100 dark:bg-slate-700 text-gray-700 dark:text-gray-300 px-2 py-1 rounded text-xs font-medium;
+    @apply bg-gray-800 text-gray-300 px-3 py-1 rounded-full text-xs font-medium border border-gray-600 hover:border-secondary hover:text-secondary transition-colors;
   }
   
   .tag {
-    @apply bg-gray-100 dark:bg-slate-700 text-gray-600 dark:text-gray-400 px-3 py-1 rounded-full text-sm;
+    @apply bg-gray-800 text-gray-400 px-3 py-1 rounded-full text-sm border border-gray-600;
   }
   
-  /* Button Styles */
+  /* Modern Button Styles */
   .btn-primary {
-    @apply bg-aws-blue hover:bg-aws-dark text-white px-6 py-3 rounded-lg font-medium transition-colors duration-200 flex items-center justify-center;
+    @apply bg-primary hover:bg-primary-dark text-black px-8 py-4 rounded-xl font-bold transition-all duration-200 flex items-center justify-center neon-glow;
   }
   
   .btn-secondary {
-    @apply bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-slate-700 px-6 py-3 rounded-lg font-medium transition-colors duration-200;
+    @apply glassmorphism text-gray-300 hover:text-white px-8 py-4 rounded-xl font-medium transition-all duration-200 border border-white/10 hover:border-secondary;
   }
   
-  /* Form Styles */
+  /* Modern Form Styles */
   .form-input {
-    @apply w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-aws-blue focus:border-aws-blue bg-white dark:bg-slate-800 text-gray-900 dark:text-white transition-colors;
+    @apply w-full px-4 py-3 glassmorphism rounded-xl focus:ring-2 focus:ring-primary border border-white/10 text-white transition-all placeholder-gray-500;
   }
   
   /* Prose Styles for Blog Content */
@@ -194,15 +214,15 @@
   }
   
   .prose blockquote {
-    @apply border-l-4 border-aws-blue pl-4 italic text-gray-600 dark:text-gray-400 my-4;
+    @apply border-l-4 border-primary pl-4 italic text-gray-400 my-4 glassmorphism p-4 rounded-r-lg;
   }
   
   .prose code {
-    @apply bg-gray-100 dark:bg-slate-800 px-2 py-1 rounded text-sm font-mono text-aws-blue;
+    @apply glassmorphism px-2 py-1 rounded text-sm font-mono text-secondary;
   }
   
   .prose pre {
-    @apply bg-gray-100 dark:bg-slate-800 p-4 rounded-lg overflow-x-auto mb-4;
+    @apply glassmorphism p-4 rounded-xl overflow-x-auto mb-4 border border-white/10;
   }
   
   .prose pre code {
@@ -210,7 +230,7 @@
   }
   
   .prose a {
-    @apply text-aws-blue hover:text-aws-dark underline transition-colors;
+    @apply text-secondary hover:text-primary underline transition-colors;
   }
   
   .prose img {
@@ -219,57 +239,81 @@
 }
 
 @layer utilities {
-  /* AWS Brand Colors */
-  .text-aws-blue {
-    color: var(--aws-blue);
+  /* Modern Brand Colors */
+  .text-primary {
+    color: var(--primary);
   }
   
-  .text-aws-dark {
-    color: var(--aws-dark);
+  .text-secondary {
+    color: var(--secondary);
   }
   
-  .text-aws-orange {
-    color: var(--aws-orange);
+  .text-accent {
+    color: var(--accent);
   }
   
-  .bg-aws-blue {
-    background-color: var(--aws-blue);
+  .bg-primary {
+    background-color: var(--primary);
   }
   
-  .bg-aws-dark {
-    background-color: var(--aws-dark);
+  .bg-secondary {
+    background-color: var(--secondary);
   }
   
-  .bg-aws-orange {
-    background-color: var(--aws-orange);
+  .bg-accent {
+    background-color: var(--accent);
   }
   
-  .border-aws-blue {
-    border-color: var(--aws-blue);
+  .border-primary {
+    border-color: var(--primary);
   }
   
-  .hover\:bg-aws-blue:hover {
-    background-color: var(--aws-blue);
+  .hover\:bg-primary:hover {
+    background-color: var(--primary);
   }
   
-  .hover\:bg-aws-dark:hover {
-    background-color: var(--aws-dark);
+  .hover\:bg-primary-dark:hover {
+    background-color: var(--primary-dark);
   }
   
-  .hover\:text-aws-blue:hover {
-    color: var(--aws-blue);
+  .hover\:text-primary:hover {
+    color: var(--primary);
   }
   
-  .hover\:text-aws-dark:hover {
-    color: var(--aws-dark);
+  .hover\:text-secondary:hover {
+    color: var(--secondary);
   }
   
-  /* Focus utilities */
-  .focus\:ring-aws-blue:focus {
-    --tw-ring-color: var(--aws-blue);
+  /* Modern effects */
+  .glassmorphism {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
   }
   
-  .focus\:border-aws-blue:focus {
-    border-color: var(--aws-blue);
+  .dark .glassmorphism {
+    background: rgba(0, 0, 0, 0.2);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  
+  .neon-glow {
+    box-shadow: 0 0 10px var(--primary), 0 0 20px var(--primary), 0 0 40px var(--primary);
+  }
+  
+  .bg-primary-light {
+    background-color: var(--primary-light);
+  }
+  
+  .bg-secondary-light {
+    background-color: var(--secondary-light);
+  }
+  
+  .bg-accent-light {
+    background-color: var(--accent-light);
+  }
+  
+  .text-glow {
+    text-shadow: 0 0 10px currentColor;
   }
 }

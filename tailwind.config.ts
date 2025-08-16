@@ -24,10 +24,12 @@ export default {
         primary: {
           DEFAULT: "var(--primary)",
           foreground: "var(--primary-foreground)",
+          dark: "var(--primary-dark)",
         },
         secondary: {
           DEFAULT: "var(--secondary)",
           foreground: "var(--secondary-foreground)",
+          dark: "var(--secondary-dark)",
         },
         muted: {
           DEFAULT: "var(--muted)",
@@ -61,10 +63,8 @@ export default {
           border: "var(--sidebar-border)",
           ring: "var(--sidebar-ring)",
         },
-        // AWS Brand Colors
-        'aws-blue': 'var(--aws-blue)',
-        'aws-dark': 'var(--aws-dark)',
-        'aws-orange': 'var(--aws-orange)',
+        // Additional Brand Colors
+        'success': 'var(--success)',
         'slate-850': 'var(--slate-850)',
         'slate-950': 'var(--slate-950)',
       },
