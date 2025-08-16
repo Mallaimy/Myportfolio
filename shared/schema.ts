@@ -88,6 +88,37 @@ export const cvFiles = pgTable("cv_files", {
   uploadedAt: timestamp("uploaded_at").defaultNow(),
 });
 
+// Skills table
+export const skills = pgTable("skills", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: varchar("name").notNull(),
+  category: varchar("category").notNull(),
+  level: integer("level").notNull(), // 1-100 for progress bar
+  description: text("description"),
+  icon: varchar("icon"), // For icon name or URL
+  featured: boolean("featured").default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Certifications table
+export const certifications = pgTable("certifications", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: varchar("name").notNull(),
+  issuer: varchar("issuer").notNull(),
+  issueDate: varchar("issue_date").notNull(),
+  expiryDate: varchar("expiry_date"),
+  credentialId: varchar("credential_id"),
+  credentialUrl: varchar("credential_url"),
+  badgeUrl: varchar("badge_url"),
+  description: text("description"),
+  category: varchar("category").notNull(), // 'professional' or 'online_course'
+  skills: text("skills").array(), // Related skills
+  featured: boolean("featured").default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 export type UpsertUser = typeof users.$inferInsert;
 export type User = typeof users.$inferSelect;
 
@@ -121,3 +152,19 @@ export const insertCvFileSchema = createInsertSchema(cvFiles).omit({
 });
 export type InsertCvFile = z.infer<typeof insertCvFileSchema>;
 export type CvFile = typeof cvFiles.$inferSelect;
+
+export const insertSkillSchema = createInsertSchema(skills).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+export type InsertSkill = z.infer<typeof insertSkillSchema>;
+export type Skill = typeof skills.$inferSelect;
+
+export const insertCertificationSchema = createInsertSchema(certifications).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+export type InsertCertification = z.infer<typeof insertCertificationSchema>;
+export type Certification = typeof certifications.$inferSelect;

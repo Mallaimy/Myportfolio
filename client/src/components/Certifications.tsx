@@ -1,36 +1,20 @@
 import { motion } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Award, BookOpen, ExternalLink, Calendar } from "lucide-react";
+import { Award, BookOpen, ExternalLink, Calendar, Loader2 } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import type { Certification } from "@shared/schema";
 
 export default function Certifications() {
-  const professionalCerts = [
-    {
-      name: "AWS Certified Cloud Practitioner",
-      issuer: "Amazon Web Services",
-      date: "2024",
-      credentialUrl: "https://www.credly.com/earner/earned/share/60416987-8842-40d3-8d0c-ae94681f866e",
-      description: "Foundational understanding of AWS Cloud concepts, services, and terminology",
-      badge: "https://images.credly.com/size/110x110/images/00634f82-b07f-4bbd-a6bb-53de397fc3a6/image.png"
-    }
-  ];
+  const { data: professionalCerts = [], isLoading: professionalLoading } = useQuery<Certification[]>({
+    queryKey: ['/api/certifications?category=professional'],
+  });
 
-  const onlineCourses = [
-    {
-      name: "Huawei ICT Academy - Seeds for the Future",
-      issuer: "Huawei",
-      date: "2020",
-      description: "Comprehensive ICT training program covering network technologies and digital transformation",
-      category: "Network Technology"
-    },
-    {
-      name: "EEIA - Artificial Intelligence Summer School",
-      issuer: "École d'été sur l'Intelligence Artificielle",
-      date: "2022",
-      description: "Intensive AI training program in Benin focusing on machine learning and data science",
-      category: "Artificial Intelligence"
-    }
-  ];
+  const { data: onlineCourses = [], isLoading: coursesLoading } = useQuery<Certification[]>({
+    queryKey: ['/api/certifications?category=online_course'],
+  });
+
+  const isLoading = professionalLoading || coursesLoading;
 
   return (
     <section id="certifications" className="section bg-white">
@@ -50,7 +34,13 @@ export default function Certifications() {
           </p>
         </motion.div>
 
-        <div className="space-y-12">
+        {isLoading ? (
+          <div className="flex justify-center items-center py-20" data-testid="loading-certifications">
+            <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
+            <span className="ml-3 text-lg text-slate-600">Loading certifications...</span>
+          </div>
+        ) : (
+          <div className="space-y-12">
           {/* Professional Certifications */}
           <motion.div
             initial={{ opacity: 0, y: 30 }}
@@ -65,51 +55,61 @@ export default function Certifications() {
               <h3 className="text-2xl font-bold text-slate-900">Professional Certifications</h3>
             </div>
 
-            <div className="grid md:grid-cols-1 lg:grid-cols-2 gap-6">
-              {professionalCerts.map((cert, index) => (
-                <motion.div
-                  key={index}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.6, delay: index * 0.1 }}
-                  viewport={{ once: true }}
-                >
-                  <Card className="bg-white border-0 shadow-lg hover:shadow-xl transition-all duration-300 h-full">
-                    <CardContent className="p-6">
-                      <div className="flex items-start gap-4">
-                        {cert.badge && (
-                          <div className="w-16 h-16 flex-shrink-0">
-                            <img 
-                              src={cert.badge} 
-                              alt={`${cert.name} badge`}
-                              className="w-full h-full object-contain"
-                            />
-                          </div>
-                        )}
-                        <div className="flex-1">
-                          <h4 className="text-lg font-semibold text-slate-900 mb-2">{cert.name}</h4>
-                          <div className="flex items-center text-blue-600 mb-2">
-                            <Calendar className="w-4 h-4 mr-2" />
-                            <span className="text-sm font-medium">{cert.issuer} • {cert.date}</span>
-                          </div>
-                          <p className="text-slate-600 text-sm mb-4">{cert.description}</p>
-                          {cert.credentialUrl && (
-                            <a
-                              href={cert.credentialUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center text-blue-600 hover:text-blue-700 text-sm font-medium transition-colors"
-                            >
-                              View Credential
-                              <ExternalLink className="w-3 h-3 ml-1" />
-                            </a>
+            <div className="grid md:grid-cols-1 lg:grid-cols-2 gap-6" data-testid="professional-certifications">
+              {professionalCerts.length === 0 ? (
+                <p className="text-slate-600 text-center col-span-full" data-testid="no-professional-certs">
+                  No professional certifications available
+                </p>
+              ) : (
+                professionalCerts.map((cert, index) => (
+                  <motion.div
+                    key={cert.id}
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.6, delay: index * 0.1 }}
+                    viewport={{ once: true }}
+                  >
+                    <Card className="bg-white border-0 shadow-lg hover:shadow-xl transition-all duration-300 h-full" data-testid={`cert-professional-${cert.id}`}>
+                      <CardContent className="p-6">
+                        <div className="flex items-start gap-4">
+                          {cert.badgeUrl && (
+                            <div className="w-16 h-16 flex-shrink-0">
+                              <img 
+                                src={cert.badgeUrl} 
+                                alt={`${cert.name} badge`}
+                                className="w-full h-full object-contain"
+                                data-testid={`img-badge-${cert.id}`}
+                              />
+                            </div>
                           )}
+                          <div className="flex-1">
+                            <h4 className="text-lg font-semibold text-slate-900 mb-2" data-testid={`text-cert-name-${cert.id}`}>{cert.name}</h4>
+                            <div className="flex items-center text-blue-600 mb-2">
+                              <Calendar className="w-4 h-4 mr-2" />
+                              <span className="text-sm font-medium" data-testid={`text-cert-issuer-${cert.id}`}>{cert.issuer} • {cert.issueDate}</span>
+                            </div>
+                            {cert.description && (
+                              <p className="text-slate-600 text-sm mb-4" data-testid={`text-cert-description-${cert.id}`}>{cert.description}</p>
+                            )}
+                            {cert.credentialUrl && (
+                              <a
+                                href={cert.credentialUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center text-blue-600 hover:text-blue-700 text-sm font-medium transition-colors"
+                                data-testid={`link-credential-${cert.id}`}
+                              >
+                                View Credential
+                                <ExternalLink className="w-3 h-3 ml-1" />
+                              </a>
+                            )}
+                          </div>
                         </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                </motion.div>
-              ))}
+                      </CardContent>
+                    </Card>
+                  </motion.div>
+                ))
+              )}
             </div>
           </motion.div>
 
@@ -127,35 +127,56 @@ export default function Certifications() {
               <h3 className="text-2xl font-bold text-slate-900">Online Courses & Training</h3>
             </div>
 
-            <div className="grid md:grid-cols-1 lg:grid-cols-2 gap-6">
-              {onlineCourses.map((course, index) => (
-                <motion.div
-                  key={index}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.6, delay: index * 0.1 }}
-                  viewport={{ once: true }}
-                >
-                  <Card className="bg-white border-0 shadow-lg hover:shadow-xl transition-all duration-300 h-full">
-                    <CardContent className="p-6">
-                      <div className="flex items-start justify-between mb-3">
-                        <h4 className="text-lg font-semibold text-slate-900 pr-4">{course.name}</h4>
-                        <Badge variant="secondary" className="bg-orange-100 text-orange-800 shrink-0">
-                          {course.category}
-                        </Badge>
-                      </div>
-                      <div className="flex items-center text-orange-600 mb-3">
-                        <Calendar className="w-4 h-4 mr-2" />
-                        <span className="text-sm font-medium">{course.issuer} • {course.date}</span>
-                      </div>
-                      <p className="text-slate-600 text-sm">{course.description}</p>
-                    </CardContent>
-                  </Card>
-                </motion.div>
-              ))}
+            <div className="grid md:grid-cols-1 lg:grid-cols-2 gap-6" data-testid="online-courses">
+              {onlineCourses.length === 0 ? (
+                <p className="text-slate-600 text-center col-span-full" data-testid="no-online-courses">
+                  No online courses available
+                </p>
+              ) : (
+                onlineCourses.map((course, index) => (
+                  <motion.div
+                    key={course.id}
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.6, delay: index * 0.1 }}
+                    viewport={{ once: true }}
+                  >
+                    <Card className="bg-white border-0 shadow-lg hover:shadow-xl transition-all duration-300 h-full" data-testid={`cert-course-${course.id}`}>
+                      <CardContent className="p-6">
+                        <div className="flex items-start justify-between mb-3">
+                          <h4 className="text-lg font-semibold text-slate-900 pr-4" data-testid={`text-course-name-${course.id}`}>{course.name}</h4>
+                          <Badge variant="secondary" className="bg-orange-100 text-orange-800 shrink-0" data-testid={`badge-category-${course.id}`}>
+                            {course.category}
+                          </Badge>
+                        </div>
+                        <div className="flex items-center text-orange-600 mb-3">
+                          <Calendar className="w-4 h-4 mr-2" />
+                          <span className="text-sm font-medium" data-testid={`text-course-issuer-${course.id}`}>{course.issuer} • {course.issueDate}</span>
+                        </div>
+                        {course.description && (
+                          <p className="text-slate-600 text-sm" data-testid={`text-course-description-${course.id}`}>{course.description}</p>
+                        )}
+                        {course.credentialUrl && (
+                          <a
+                            href={course.credentialUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center text-orange-600 hover:text-orange-700 text-sm font-medium transition-colors mt-3"
+                            data-testid={`link-course-credential-${course.id}`}
+                          >
+                            View Credential
+                            <ExternalLink className="w-3 h-3 ml-1" />
+                          </a>
+                        )}
+                      </CardContent>
+                    </Card>
+                  </motion.div>
+                ))
+              )}
             </div>
           </motion.div>
-        </div>
+          </div>
+        )}
       </div>
     </section>
   );

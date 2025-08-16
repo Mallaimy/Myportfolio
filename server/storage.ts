@@ -4,6 +4,8 @@ import {
   blogPosts,
   contactMessages,
   cvFiles,
+  skills,
+  certifications,
   type User,
   type UpsertUser,
   type Project,
@@ -14,6 +16,10 @@ import {
   type InsertContactMessage,
   type CvFile,
   type InsertCvFile,
+  type Skill,
+  type InsertSkill,
+  type Certification,
+  type InsertCertification,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and } from "drizzle-orm";
@@ -52,6 +58,23 @@ export interface IStorage {
   createCvFile(file: InsertCvFile): Promise<CvFile>;
   setActiveCvFile(id: string): Promise<void>;
   deleteCvFile(id: string): Promise<void>;
+  
+  // Skills operations
+  getSkills(): Promise<Skill[]>;
+  getFeaturedSkills(): Promise<Skill[]>;
+  getSkill(id: string): Promise<Skill | undefined>;
+  createSkill(skill: InsertSkill): Promise<Skill>;
+  updateSkill(id: string, skill: Partial<InsertSkill>): Promise<Skill>;
+  deleteSkill(id: string): Promise<void>;
+  
+  // Certifications operations
+  getCertifications(): Promise<Certification[]>;
+  getCertificationsByCategory(category: string): Promise<Certification[]>;
+  getFeaturedCertifications(): Promise<Certification[]>;
+  getCertification(id: string): Promise<Certification | undefined>;
+  createCertification(certification: InsertCertification): Promise<Certification>;
+  updateCertification(id: string, certification: Partial<InsertCertification>): Promise<Certification>;
+  deleteCertification(id: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -184,7 +207,7 @@ export class DatabaseStorage implements IStorage {
     return newFile;
   }
 
-  async setActiveCvFile(id: string): Promise<void> {
+  async activateCvFile(id: string): Promise<void> {
     // First, set all files to inactive
     await db.update(cvFiles).set({ isActive: false });
     // Then set the specified file as active
@@ -193,6 +216,74 @@ export class DatabaseStorage implements IStorage {
 
   async deleteCvFile(id: string): Promise<void> {
     await db.delete(cvFiles).where(eq(cvFiles.id, id));
+  }
+
+  // Skills operations
+  async getSkills(): Promise<Skill[]> {
+    return await db.select().from(skills).orderBy(desc(skills.createdAt));
+  }
+
+  async getFeaturedSkills(): Promise<Skill[]> {
+    return await db.select().from(skills).where(eq(skills.featured, true));
+  }
+
+  async getSkill(id: string): Promise<Skill | undefined> {
+    const [skill] = await db.select().from(skills).where(eq(skills.id, id));
+    return skill;
+  }
+
+  async createSkill(skill: InsertSkill): Promise<Skill> {
+    const [newSkill] = await db.insert(skills).values(skill).returning();
+    return newSkill;
+  }
+
+  async updateSkill(id: string, skill: Partial<InsertSkill>): Promise<Skill> {
+    const [updatedSkill] = await db
+      .update(skills)
+      .set({ ...skill, updatedAt: new Date() })
+      .where(eq(skills.id, id))
+      .returning();
+    return updatedSkill;
+  }
+
+  async deleteSkill(id: string): Promise<void> {
+    await db.delete(skills).where(eq(skills.id, id));
+  }
+
+  // Certifications operations
+  async getCertifications(): Promise<Certification[]> {
+    return await db.select().from(certifications).orderBy(desc(certifications.createdAt));
+  }
+
+  async getCertificationsByCategory(category: string): Promise<Certification[]> {
+    return await db.select().from(certifications).where(eq(certifications.category, category));
+  }
+
+  async getFeaturedCertifications(): Promise<Certification[]> {
+    return await db.select().from(certifications).where(eq(certifications.featured, true));
+  }
+
+  async getCertification(id: string): Promise<Certification | undefined> {
+    const [certification] = await db.select().from(certifications).where(eq(certifications.id, id));
+    return certification;
+  }
+
+  async createCertification(certification: InsertCertification): Promise<Certification> {
+    const [newCertification] = await db.insert(certifications).values(certification).returning();
+    return newCertification;
+  }
+
+  async updateCertification(id: string, certification: Partial<InsertCertification>): Promise<Certification> {
+    const [updatedCertification] = await db
+      .update(certifications)
+      .set({ ...certification, updatedAt: new Date() })
+      .where(eq(certifications.id, id))
+      .returning();
+    return updatedCertification;
+  }
+
+  async deleteCertification(id: string): Promise<void> {
+    await db.delete(certifications).where(eq(certifications.id, id));
   }
 }
 

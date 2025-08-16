@@ -2,7 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
-import { insertProjectSchema, insertBlogPostSchema, insertContactMessageSchema } from "@shared/schema";
+import { insertProjectSchema, insertBlogPostSchema, insertContactMessageSchema, insertSkillSchema, insertCertificationSchema } from "@shared/schema";
 import { z } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -253,6 +253,144 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error deleting CV:", error);
       res.status(500).json({ message: "Failed to delete CV" });
+    }
+  });
+
+  // Skills routes
+  app.get('/api/skills', async (req, res) => {
+    try {
+      const featured = req.query.featured === 'true';
+      const skills = featured 
+        ? await storage.getFeaturedSkills()
+        : await storage.getSkills();
+      res.json(skills);
+    } catch (error) {
+      console.error("Error fetching skills:", error);
+      res.status(500).json({ message: "Failed to fetch skills" });
+    }
+  });
+
+  app.get('/api/skills/:id', async (req, res) => {
+    try {
+      const skill = await storage.getSkill(req.params.id);
+      if (!skill) {
+        return res.status(404).json({ message: "Skill not found" });
+      }
+      res.json(skill);
+    } catch (error) {
+      console.error("Error fetching skill:", error);
+      res.status(500).json({ message: "Failed to fetch skill" });
+    }
+  });
+
+  app.post('/api/skills', isAuthenticated, async (req, res) => {
+    try {
+      const skillData = insertSkillSchema.parse(req.body);
+      const skill = await storage.createSkill(skillData);
+      res.status(201).json(skill);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid skill data", errors: error.errors });
+      }
+      console.error("Error creating skill:", error);
+      res.status(500).json({ message: "Failed to create skill" });
+    }
+  });
+
+  app.put('/api/skills/:id', isAuthenticated, async (req, res) => {
+    try {
+      const skillData = insertSkillSchema.partial().parse(req.body);
+      const skill = await storage.updateSkill(req.params.id, skillData);
+      res.json(skill);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid skill data", errors: error.errors });
+      }
+      console.error("Error updating skill:", error);
+      res.status(500).json({ message: "Failed to update skill" });
+    }
+  });
+
+  app.delete('/api/skills/:id', isAuthenticated, async (req, res) => {
+    try {
+      await storage.deleteSkill(req.params.id);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting skill:", error);
+      res.status(500).json({ message: "Failed to delete skill" });
+    }
+  });
+
+  // Certifications routes
+  app.get('/api/certifications', async (req, res) => {
+    try {
+      const category = req.query.category as string;
+      const featured = req.query.featured === 'true';
+      
+      let certifications;
+      if (featured) {
+        certifications = await storage.getFeaturedCertifications();
+      } else if (category) {
+        certifications = await storage.getCertificationsByCategory(category);
+      } else {
+        certifications = await storage.getCertifications();
+      }
+      
+      res.json(certifications);
+    } catch (error) {
+      console.error("Error fetching certifications:", error);
+      res.status(500).json({ message: "Failed to fetch certifications" });
+    }
+  });
+
+  app.get('/api/certifications/:id', async (req, res) => {
+    try {
+      const certification = await storage.getCertification(req.params.id);
+      if (!certification) {
+        return res.status(404).json({ message: "Certification not found" });
+      }
+      res.json(certification);
+    } catch (error) {
+      console.error("Error fetching certification:", error);
+      res.status(500).json({ message: "Failed to fetch certification" });
+    }
+  });
+
+  app.post('/api/certifications', isAuthenticated, async (req, res) => {
+    try {
+      const certificationData = insertCertificationSchema.parse(req.body);
+      const certification = await storage.createCertification(certificationData);
+      res.status(201).json(certification);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid certification data", errors: error.errors });
+      }
+      console.error("Error creating certification:", error);
+      res.status(500).json({ message: "Failed to create certification" });
+    }
+  });
+
+  app.put('/api/certifications/:id', isAuthenticated, async (req, res) => {
+    try {
+      const certificationData = insertCertificationSchema.partial().parse(req.body);
+      const certification = await storage.updateCertification(req.params.id, certificationData);
+      res.json(certification);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid certification data", errors: error.errors });
+      }
+      console.error("Error updating certification:", error);
+      res.status(500).json({ message: "Failed to update certification" });
+    }
+  });
+
+  app.delete('/api/certifications/:id', isAuthenticated, async (req, res) => {
+    try {
+      await storage.deleteCertification(req.params.id);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting certification:", error);
+      res.status(500).json({ message: "Failed to delete certification" });
     }
   });
 
