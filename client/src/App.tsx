@@ -1,12 +1,6 @@
-import { Switch, Route } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { Toaster } from "@/components/ui/toaster";
 import { ThemeProvider } from "@/components/ui/ThemeProvider";
-import Home from "@/pages/Home";
-import Admin from "@/pages/Admin";
-import Landing from "@/pages/Landing";
-import NotFound from "@/pages/NotFound";
-import { useAuth } from "@/hooks/useAuth";
+import { Toaster } from "@/components/ui/toaster";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -25,29 +19,16 @@ const queryClient = new QueryClient({
   },
 });
 
-function Router() {
-  const { isAuthenticated, isLoading } = useAuth();
-
-  return (
-    <Switch>
-      {isLoading || !isAuthenticated ? (
-        <Route path="/" component={Landing} />
-      ) : (
-        <>
-          <Route path="/" component={Home} />
-          <Route path="/admin" component={Admin} />
-        </>
-      )}
-      <Route component={NotFound} />
-    </Switch>
-  );
-}
-
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <ThemeProvider defaultTheme="light" storageKey="portfolio-theme">
-        <Router />
+      <ThemeProvider defaultTheme="light" storageKey="theme">
+        <div className="min-h-screen bg-background text-foreground">
+          <div className="container mx-auto px-4 py-8">
+            <h1 className="text-2xl font-bold">Clean App Ready</h1>
+            <p className="text-muted-foreground mt-2">Waiting for new instructions...</p>
+          </div>
+        </div>
         <Toaster />
       </ThemeProvider>
     </QueryClientProvider>
