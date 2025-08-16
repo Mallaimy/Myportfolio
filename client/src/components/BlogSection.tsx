@@ -43,8 +43,8 @@ export default function BlogSection() {
   const displayPosts = posts.slice(0, 3); // Show only first 3 posts
 
   return (
-    <section id="blog" className="py-20 bg-gray-50 dark:bg-slate-900" data-testid="blog-section">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section id="blog" className="md:ml-72 py-20 px-6 md:px-12 bg-gray-50 dark:bg-slate-800" data-testid="blog-section">
+      <div className="max-w-6xl mx-auto">
         <div className="text-center mb-16">
           <h2 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-4" data-testid="blog-title">
             Latest Blog Posts
@@ -66,14 +66,14 @@ export default function BlogSection() {
               {displayPosts.map((post) => (
                 <Card
                   key={post.id}
-                  className="group hover:shadow-xl transition-all duration-300 overflow-hidden border border-gray-200 dark:border-gray-700"
+                  className="professional-shadow overflow-hidden border border-gray-200 dark:border-gray-700 hover:border-primary transition-colors"
                   data-testid={`blog-card-${post.id}`}
                 >
                   {post.imageUrl && (
                     <img
                       src={post.imageUrl}
                       alt={post.title}
-                      className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300"
+                      className="w-full h-48 object-cover"
                       data-testid={`blog-image-${post.id}`}
                     />
                   )}
@@ -97,7 +97,7 @@ export default function BlogSection() {
                       )}
                     </div>
 
-                    <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-3 group-hover:text-aws-blue transition-colors" data-testid={`blog-title-${post.id}`}>
+                    <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-3" data-testid={`blog-title-${post.id}`}>
                       {post.title}
                     </h3>
 
@@ -125,7 +125,7 @@ export default function BlogSection() {
                     <Link href={`/blog/${post.slug}`}>
                       <Button
                         variant="link"
-                        className="p-0 text-aws-blue hover:text-aws-dark font-medium"
+                        className="p-0 text-primary hover:text-primary-dark font-medium"
                         data-testid={`blog-read-more-${post.id}`}
                       >
                         Read More <ArrowRight className="w-4 h-4 ml-2" />
@@ -139,7 +139,7 @@ export default function BlogSection() {
             {posts.length > 3 && (
               <div className="text-center mt-12">
                 <Link href="/blog">
-                  <Button variant="outline" className="btn-secondary" data-testid="button-view-all-posts">
+                  <Button variant="outline" className="border-primary text-primary hover:bg-primary hover:text-white" data-testid="button-view-all-posts">
                     View All Posts <ArrowRight className="w-4 h-4 ml-2" />
                   </Button>
                 </Link>

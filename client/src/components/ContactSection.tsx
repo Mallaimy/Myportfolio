@@ -94,8 +94,8 @@ export default function ContactSection() {
   ];
 
   return (
-    <section id="contact" className="py-20" data-testid="contact-section">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section id="contact" className="md:ml-72 py-20 px-6 md:px-12" data-testid="contact-section">
+      <div className="max-w-6xl mx-auto">
         <div className="text-center mb-16">
           <h2 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-4" data-testid="contact-title">
             Get In Touch
@@ -115,8 +115,8 @@ export default function ContactSection() {
             <div className="space-y-6">
               {contactInfo.map((item, index) => (
                 <div key={index} className="flex items-start" data-testid={`contact-info-${index}`}>
-                  <div className="w-12 h-12 bg-aws-blue/10 rounded-lg flex items-center justify-center mr-4 flex-shrink-0">
-                    <item.icon className="text-aws-blue w-5 h-5" />
+                  <div className="w-12 h-12 bg-primary-light rounded-lg flex items-center justify-center mr-4 flex-shrink-0">
+                    <item.icon className="text-primary w-5 h-5" />
                   </div>
                   <div>
                     <h4 className="font-semibold text-gray-900 dark:text-white">{item.title}</h4>
@@ -139,7 +139,7 @@ export default function ContactSection() {
                   <a
                     key={index}
                     href={link.href}
-                    className="w-10 h-10 bg-gray-100 dark:bg-slate-800 rounded-lg flex items-center justify-center hover:bg-aws-blue hover:text-white transition-colors"
+                    className="w-10 h-10 bg-gray-100 dark:bg-slate-800 rounded-lg flex items-center justify-center hover:bg-primary hover:text-white transition-colors"
                     data-testid={`social-link-${index}`}
                     aria-label={link.label}
                   >
@@ -248,7 +248,7 @@ export default function ContactSection() {
 
               <Button
                 type="submit"
-                className="w-full bg-aws-blue hover:bg-aws-dark"
+                className="w-full bg-primary hover:bg-primary-dark text-white"
                 disabled={contactMutation.isPending}
                 data-testid="button-submit"
               >
