@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
 import { User } from "lucide-react";
-import profilePhoto from "@assets/tamp9_1755373028065.png";
+import profilePhoto from "@assets/photo de profil_1755373199944.png";
 
 export default function About() {
   return (
