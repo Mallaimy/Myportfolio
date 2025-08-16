@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
 import { User } from "lucide-react";
+import profilePhoto from "@assets/tamp9_1755373028065.png";
 
 export default function About() {
   return (
@@ -33,7 +34,7 @@ export default function About() {
             <div className="relative">
               <div className="w-80 h-80 rounded-3xl overflow-hidden shadow-2xl border border-gray-200">
                 <img 
-                  src="https://drive.google.com/uc?id=10K_cKk8GIA8RjAWUelJ9fskd_6Yj5PtV"
+                  src={profilePhoto}
                   alt="Abakar Mahamat Mallah - Professional Photo"
                   className="w-full h-full object-cover"
                 />
