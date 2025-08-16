@@ -17,15 +17,61 @@ export default function Hero() {
     }
   };
 
+  const scrollToSection = (sectionId: string) => {
+    const element = document.getElementById(sectionId);
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
+  const navItems = [
+    { name: "About", id: "about" },
+    { name: "Skills", id: "skills" },
+    { name: "Experience", id: "experience" },
+    { name: "Education", id: "education" },
+    { name: "Projects", id: "projects" },
+    { name: "Volunteer", id: "volunteer" },
+    { name: "Contact", id: "footer" },
+  ];
+
   return (
-    <section className="relative min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-600 via-blue-700 to-blue-800 overflow-hidden">
+    <section className="relative min-h-screen flex flex-col bg-gradient-to-br from-blue-600 via-blue-700 to-blue-800 overflow-hidden">
+      {/* Navigation Bar */}
+      <motion.nav
+        initial={{ opacity: 0, y: -20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.8 }}
+        className="relative z-20 pt-6 pb-4"
+      >
+        <div className="container">
+          <div className="flex justify-center">
+            <div className="bg-white/10 backdrop-blur-sm rounded-full px-6 py-3 border border-white/20">
+              <div className="flex space-x-6">
+                {navItems.map((item, index) => (
+                  <motion.button
+                    key={item.id}
+                    initial={{ opacity: 0, y: -10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: index * 0.1, duration: 0.6 }}
+                    onClick={() => scrollToSection(item.id)}
+                    className="text-white/90 hover:text-white text-sm font-medium transition-all hover:scale-105 px-3 py-1 rounded-full hover:bg-white/10"
+                  >
+                    {item.name}
+                  </motion.button>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </motion.nav>
+
       {/* Background decoration */}
       <div className="absolute inset-0 overflow-hidden">
         <div className="absolute top-1/4 right-1/4 w-96 h-96 bg-white/5 rounded-full blur-3xl"></div>
         <div className="absolute bottom-1/4 left-1/4 w-80 h-80 bg-white/5 rounded-full blur-3xl"></div>
       </div>
 
-      <div className="container relative z-10 text-center">
+      <div className="container relative z-10 text-center flex-1 flex items-center justify-center">
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}

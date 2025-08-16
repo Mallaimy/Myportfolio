@@ -78,7 +78,7 @@ export default function Footer() {
   };
 
   return (
-    <footer className="bg-blue-700 py-12">
+    <footer id="footer" className="bg-blue-700 py-12">
       <div className="container">
         <motion.div
           initial={{ opacity: 0, y: 30 }}
