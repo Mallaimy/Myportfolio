@@ -2,20 +2,18 @@ import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Download, ExternalLink } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
-import type { CvFile } from "@shared/schema";
 import heroBackgroundPhoto from "@assets/photo de profil_1755373199944.png";
+import cvFile from "@assets/Abakar mahamat Mallah-cv_1755373922228.pdf";
 
 export default function Hero() {
-  const { data: cvFile } = useQuery<CvFile>({
-    queryKey: ["/api/cv"],
-    retry: false,
-  });
-
   const handleDownloadCV = () => {
-    if (cvFile && 'fileUrl' in cvFile && cvFile.fileUrl) {
-      window.open(cvFile.fileUrl, "_blank");
-    }
+    // Create a download link for the CV file
+    const link = document.createElement('a');
+    link.href = cvFile;
+    link.download = 'Abakar_Mahamat_Mallah_CV.pdf';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
   };
 
   const scrollToSection = (sectionId: string) => {
