@@ -138,7 +138,7 @@ export default function Hero() {
           >
             <Button
               onClick={handleDownloadCV}
-              className="bg-white text-blue-700 hover:bg-gray-50 px-8 py-4 rounded-xl font-medium transition-all hover:shadow-lg hover:scale-105 border-0"
+              className="bg-orange-500 text-white hover:bg-orange-600 px-8 py-4 rounded-xl font-medium transition-all hover:shadow-lg hover:scale-105 border-0 hover:shadow-orange-500/30"
               data-testid="download-cv"
             >
               <Download className="w-5 h-5 mr-2" />
