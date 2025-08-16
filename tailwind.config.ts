@@ -72,10 +72,7 @@ export default {
         sans: ["var(--font-sans)"],
         serif: ["var(--font-serif)"],
         mono: ["var(--font-mono)"],
-        heading: ["var(--font-heading)"],
-        inter: ["var(--font-inter)"],
-        ibm: ["var(--font-ibm)"],
-        work: ["var(--font-work)"],
+        inter: ['Inter', 'system-ui', 'sans-serif'],
       },
       keyframes: {
         "accordion-down": {
