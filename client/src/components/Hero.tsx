@@ -44,7 +44,7 @@ export default function Hero() {
           alt="Hero Background"
           className="w-full h-full object-cover object-center"
         />
-        <div className="absolute inset-0 bg-gradient-to-br from-blue-600/70 via-blue-700/75 to-blue-800/70"></div>
+        <div className="absolute inset-0 bg-gradient-to-br from-blue-600/75 via-blue-700/80 to-blue-800/75"></div>
       </div>
       {/* Navigation Bar */}
       <motion.nav
