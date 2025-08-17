@@ -34,6 +34,10 @@ export default function Hero() {
     { name: "Contact", id: "footer" },
   ];
 
+  const handleAdminClick = () => {
+    window.location.href = "/admin";
+  };
+
   return (
     <section className="relative min-h-screen flex flex-col overflow-hidden">
       {/* Background Image with Overlay */}
@@ -55,7 +59,7 @@ export default function Hero() {
         <div className="container px-4">
           <div className="flex justify-center">
             <div className="bg-white/15 backdrop-blur-md rounded-2xl px-4 py-3 border border-white/30 shadow-2xl shadow-black/10 ring-1 ring-white/20 max-w-4xl w-full">
-              <div className="grid grid-cols-4 md:grid-cols-8 gap-1 sm:gap-2">
+              <div className="flex flex-wrap justify-center gap-1 sm:gap-2">
                 {navItems.map((item, index) => (
                   <motion.button
                     key={item.id}
@@ -68,6 +72,16 @@ export default function Hero() {
                     {item.name}
                   </motion.button>
                 ))}
+                <motion.button
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: navItems.length * 0.1, duration: 0.6 }}
+                  onClick={handleAdminClick}
+                  className="text-white/70 hover:text-white text-xs font-medium transition-all duration-300 hover:scale-105 px-2 py-2 rounded-lg hover:bg-blue-500 hover:shadow-lg hover:shadow-blue-500/30 text-center border border-white/20"
+                  data-testid="button-admin"
+                >
+                  Admin
+                </motion.button>
               </div>
             </div>
           </div>
