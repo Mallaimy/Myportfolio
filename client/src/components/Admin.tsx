@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useCallback, useRef } from "react";
 import { motion } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -80,6 +80,10 @@ export default function Admin() {
   const [editingProject, setEditingProject] = useState<Project | null>(null);
   const [editingSkill, setEditingSkill] = useState<Skill | null>(null);
   const [editingCertification, setEditingCertification] = useState<Certification | null>(null);
+  
+  // Local skill levels for smooth UI updates
+  const [localSkillLevels, setLocalSkillLevels] = useState<Record<string, number>>({});
+  const skillUpdateTimeouts = useRef<Record<string, NodeJS.Timeout>>({});
   
   const [formData, setFormData] = useState<InsertProject>({
     title: "",
@@ -243,10 +247,6 @@ export default function Admin() {
       return await response.json();
     },
     onSuccess: () => {
-      toast({
-        title: "Skill Updated!",
-        description: "Your skill has been successfully updated.",
-      });
       queryClient.invalidateQueries({ queryKey: ["/api/skills"] });
       setEditingSkill(null);
     },
@@ -258,6 +258,32 @@ export default function Admin() {
       });
     },
   });
+
+  // Debounced skill level update function
+  const debouncedSkillUpdate = useCallback((skillId: string, newLevel: number) => {
+    // Clear existing timeout for this skill
+    if (skillUpdateTimeouts.current[skillId]) {
+      clearTimeout(skillUpdateTimeouts.current[skillId]);
+    }
+
+    // Set new timeout for database update
+    skillUpdateTimeouts.current[skillId] = setTimeout(() => {
+      updateSkillMutation.mutate({ 
+        id: skillId, 
+        data: { level: newLevel } 
+      });
+      delete skillUpdateTimeouts.current[skillId];
+    }, 500); // 500ms delay
+  }, [updateSkillMutation]);
+
+  // Handle skill level change with immediate UI update and debounced API call
+  const handleSkillLevelChange = useCallback((skillId: string, newLevel: number) => {
+    // Update local state immediately for smooth UI
+    setLocalSkillLevels(prev => ({ ...prev, [skillId]: newLevel }));
+    
+    // Debounce the API call
+    debouncedSkillUpdate(skillId, newLevel);
+  }, [debouncedSkillUpdate]);
 
   const updateCertificationMutation = useMutation({
     mutationFn: async ({ id, data }: { id: string, data: Partial<InsertCertification> }) => {
@@ -896,39 +922,51 @@ export default function Admin() {
                             <div className="mt-3 p-3 bg-white rounded border">
                               <div className="flex items-center justify-between mb-2">
                                 <span className="text-sm font-medium text-slate-700">Skill Level</span>
-                                <span className="text-sm font-bold text-blue-600">{skill.level}%</span>
+                                <div className="flex items-center gap-2">
+                                  <span className="text-sm font-bold text-blue-600">
+                                    {localSkillLevels[skill.id] ?? skill.level}%
+                                  </span>
+                                  {skillUpdateTimeouts.current[skill.id] && (
+                                    <div className="w-3 h-3 border border-blue-500 border-t-transparent rounded-full animate-spin" />
+                                  )}
+                                </div>
                               </div>
+                              
+                              {/* Visual Progress Bar */}
+                              <div className="mb-3">
+                                <div className="w-full bg-gray-200 rounded-full h-2">
+                                  <div 
+                                    className="bg-gradient-to-r from-blue-500 to-blue-600 h-2 rounded-full transition-all duration-300 ease-out"
+                                    style={{ width: `${localSkillLevels[skill.id] ?? skill.level}%` }}
+                                  />
+                                </div>
+                              </div>
+                              
                               <div className="flex items-center gap-3">
                                 <input
                                   type="range"
                                   min="0"
                                   max="100"
-                                  value={skill.level}
+                                  value={localSkillLevels[skill.id] ?? skill.level}
                                   onChange={(e) => {
                                     const newLevel = parseInt(e.target.value);
-                                    updateSkillMutation.mutate({ 
-                                      id: skill.id, 
-                                      data: { level: newLevel } 
-                                    });
+                                    handleSkillLevelChange(skill.id, newLevel);
                                   }}
-                                  className="flex-1 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+                                  className="flex-1 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer slider-smooth"
                                   data-testid={`slider-skill-level-${skill.id}`}
                                 />
                                 <input
                                   type="number"
                                   min="0"
                                   max="100"
-                                  value={skill.level}
+                                  value={localSkillLevels[skill.id] ?? skill.level}
                                   onChange={(e) => {
                                     const newLevel = parseInt(e.target.value) || 0;
                                     if (newLevel >= 0 && newLevel <= 100) {
-                                      updateSkillMutation.mutate({ 
-                                        id: skill.id, 
-                                        data: { level: newLevel } 
-                                      });
+                                      handleSkillLevelChange(skill.id, newLevel);
                                     }
                                   }}
-                                  className="w-16 px-2 py-1 text-sm border rounded"
+                                  className="w-16 px-2 py-1 text-sm border rounded transition-colors focus:border-blue-500 focus:ring-1 focus:ring-blue-200"
                                   data-testid={`input-skill-level-${skill.id}`}
                                 />
                               </div>
