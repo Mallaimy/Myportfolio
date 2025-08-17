@@ -52,13 +52,13 @@ export default function About() {
             <div className="space-y-8">
               <div>
                 <p className="text-lg text-slate-600 leading-relaxed mb-6">
-                  As an IT Engineer, I am highly motivated to constantly develop 
-                  and update my technological skills. With a degree in data 
-                  development and strong network & telecommunication skills, I 
+                  As an IT Engineer, I am highly motivated to continuously develop 
+                  and advance my technological skills. With a degree in data 
+                  development and strong networking & telecommunications expertise, I 
                   adapt to challenges and solve problems effectively.
                 </p>
                 <p className="text-lg text-slate-600 leading-relaxed mb-8">
-                  My passion lies in cloud solutions architecture, where I combine 
+                  My passion lies in cloud solution architecture, where I combine 
                   my technical expertise with strategic thinking to design scalable, 
                   efficient systems. I thrive on transforming complex business 
                   requirements into elegant technical solutions.
