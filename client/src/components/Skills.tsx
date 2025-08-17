@@ -36,6 +36,7 @@ const categoryColors: Record<string, string> = {
   Network: "from-red-500 to-red-600",
   'Data Science': "from-teal-500 to-teal-600",
   Security: "from-rose-500 to-rose-600",
+  'AI Tools': "from-violet-500 to-violet-600",
 };
 
 export default function Skills() {
@@ -76,6 +77,7 @@ export default function Skills() {
   // Define category order and display names
   const categoryDisplayNames: Record<string, string> = {
     'Cloud': 'Cloud & Infrastructure',
+    'AI Tools': 'AI & Machine Learning Tools',
     'Data Science': 'Data Science & ML',
     'Database': 'Database Management', 
     'Backend': 'Backend Development',
@@ -84,7 +86,7 @@ export default function Skills() {
     'Security': 'Security & Firewall'
   };
 
-  const categoryOrder = ['Cloud', 'Data Science', 'Database', 'Backend', 'DevOps', 'Network', 'Security'];
+  const categoryOrder = ['Cloud', 'AI Tools', 'Data Science', 'Database', 'Backend', 'DevOps', 'Network', 'Security'];
 
   return (
     <section id="skills" className="section bg-gray-50">
