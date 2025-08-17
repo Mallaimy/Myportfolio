@@ -18,7 +18,7 @@ export default function About() {
             About <span className="text-blue-600">Me</span>
           </h2>
           <p className="text-lg md:text-xl text-slate-600 leading-relaxed max-w-2xl mx-auto">
-            Passionate IT professional with expertise in cloud architecture and data development
+            Passionate IT professional with expertise in cloud architecture and AI technologies
           </p>
         </motion.div>
 
