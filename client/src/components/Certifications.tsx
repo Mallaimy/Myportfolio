@@ -5,6 +5,7 @@ import { Award, BookOpen, ExternalLink, Calendar, Loader2 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import type { Certification } from "@shared/schema";
 import awsCcpBadge from "@/assets/aws-ccp-badge.png";
+import alxCertificate from "@assets/89-professional-foundations-certificate-abakar-mahamat-mallah_1755452865781.png";
 
 export default function Certifications() {
   const { data: allCertifications = [], isLoading } = useQuery<Certification[]>({
@@ -94,10 +95,14 @@ export default function Certifications() {
                           <Card className="bg-white border-0 shadow-lg hover:shadow-xl transition-all duration-300 h-full" data-testid={`cert-${cert.id}`}>
                             <CardContent className="p-6">
                               <div className="flex items-start gap-4">
-                                {(cert.badgeUrl || cert.name.toLowerCase().includes('aws')) && (
+                                {(cert.badgeUrl || cert.name.toLowerCase().includes('aws') || cert.name.toLowerCase().includes('alx') || cert.name.toLowerCase().includes('professional foundations')) && (
                                   <div className="w-16 h-16 flex-shrink-0">
                                     <img 
-                                      src={cert.name.toLowerCase().includes('aws') ? awsCcpBadge : (cert.badgeUrl || '')} 
+                                      src={cert.name.toLowerCase().includes('aws') 
+                                        ? awsCcpBadge 
+                                        : cert.name.toLowerCase().includes('alx') || cert.name.toLowerCase().includes('professional foundations')
+                                          ? alxCertificate
+                                          : (cert.badgeUrl || '')} 
                                       alt={`${cert.name} badge`}
                                       className="w-full h-full object-contain"
                                       data-testid={`img-badge-${cert.id}`}
