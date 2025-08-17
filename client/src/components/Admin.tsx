@@ -1125,7 +1125,7 @@ export default function Admin() {
                               </div>
                               <div className="text-right">
                                 <p className="text-sm text-slate-500">
-                                  {new Date(message.createdAt).toLocaleDateString()}
+                                  {message.createdAt ? new Date(message.createdAt).toLocaleDateString() : 'Unknown date'}
                                 </p>
                                 {!message.isRead && (
                                   <Badge className="bg-blue-100 text-blue-800 ml-2">New</Badge>
@@ -1145,7 +1145,7 @@ export default function Admin() {
                                   variant="outline"
                                   onClick={async () => {
                                     try {
-                                      await apiRequest(`/api/contact/${message.id}/read`, { method: 'PUT' });
+                                      await fetch(`/api/contact/${message.id}/read`, { method: 'PUT' });
                                       queryClient.invalidateQueries({ queryKey: ['/api/contact'] });
                                       toast({
                                         title: "Message marked as read",
@@ -1169,16 +1169,21 @@ export default function Admin() {
                                 onClick={async () => {
                                   if (confirm('Are you sure you want to delete this message?')) {
                                     try {
-                                      await apiRequest(`/api/contact/${message.id}`, { method: 'DELETE' });
-                                      queryClient.invalidateQueries({ queryKey: ['/api/contact'] });
-                                      toast({
-                                        title: "Message deleted",
-                                        description: "The message has been deleted successfully.",
-                                      });
+                                      const response = await fetch(`/api/contact/${message.id}`, { method: 'DELETE' });
+                                      if (response.ok) {
+                                        queryClient.invalidateQueries({ queryKey: ['/api/contact'] });
+                                        toast({
+                                          title: "Success!",
+                                          description: "Message has been deleted successfully.",
+                                        });
+                                      } else {
+                                        throw new Error('Failed to delete');
+                                      }
                                     } catch (error) {
+                                      console.error('Delete error:', error);
                                       toast({
                                         title: "Error",
-                                        description: "Failed to delete message.",
+                                        description: "Failed to delete message. Please try again.",
                                         variant: "destructive",
                                       });
                                     }
