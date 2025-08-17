@@ -80,7 +80,7 @@ export default function Skills() {
           </p>
         </motion.div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
           {skills.map((skill, index) => (
             <motion.div
               key={skill.name}
@@ -89,14 +89,14 @@ export default function Skills() {
               transition={{ duration: 0.6, delay: index * 0.1 }}
               viewport={{ once: true }}
             >
-              <Card className="bg-white border-0 shadow-md hover:shadow-lg transition-all duration-300 group">
-                <CardContent className="p-4">
-                  <div className="text-center mb-3">
-                    <div className={`w-10 h-10 bg-gradient-to-br ${skill.color} rounded-lg flex items-center justify-center mx-auto mb-2 group-hover:scale-110 transition-transform`}>
-                      <skill.icon className="w-5 h-5 text-white" />
+              <Card className="bg-white border-0 shadow-sm hover:shadow-md transition-all duration-300 group">
+                <CardContent className="p-2.5">
+                  <div className="text-center mb-2">
+                    <div className={`w-8 h-8 bg-gradient-to-br ${skill.color} rounded-lg flex items-center justify-center mx-auto mb-1.5 group-hover:scale-110 transition-transform`}>
+                      <skill.icon className="w-4 h-4 text-white" />
                     </div>
-                    <h3 className="text-base font-bold text-slate-900 mb-1">{skill.name}</h3>
-                    <p className="text-slate-600 text-xs leading-tight line-clamp-2">{skill.description}</p>
+                    <h3 className="text-sm font-bold text-slate-900 mb-1 leading-tight">{skill.name}</h3>
+                    <p className="text-slate-600 text-xs leading-tight line-clamp-2 mb-2">{skill.description}</p>
                   </div>
                   
                   <div className="space-y-1">
@@ -104,13 +104,13 @@ export default function Skills() {
                       <span className="text-xs font-medium text-slate-700">Level</span>
                       <span className="text-xs font-bold text-blue-600">{skill.proficiency}%</span>
                     </div>
-                    <div className="w-full bg-gray-200 rounded-full h-1.5">
+                    <div className="w-full bg-gray-200 rounded-full h-1">
                       <motion.div 
                         initial={{ width: 0 }}
                         whileInView={{ width: `${skill.proficiency}%` }}
                         transition={{ duration: 1.5, delay: index * 0.1 }}
                         viewport={{ once: true }}
-                        className="bg-blue-600 h-1.5 rounded-full"
+                        className="bg-blue-600 h-1 rounded-full"
                       ></motion.div>
                     </div>
                   </div>
