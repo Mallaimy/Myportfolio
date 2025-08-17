@@ -8,10 +8,10 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
-import { Plus, X, FileText, Upload, Code, Award } from "lucide-react";
-import type { InsertProject, InsertCvFile, InsertSkill, InsertCertification } from "@shared/schema";
+import { Plus, X, FileText, Upload, Code, Award, Trash2 } from "lucide-react";
+import type { InsertProject, InsertCvFile, InsertSkill, InsertCertification, Project, Skill, Certification } from "@shared/schema";
 
 export default function Admin() {
   const { toast } = useToast();
@@ -20,7 +20,23 @@ export default function Admin() {
   const [technologies, setTechnologies] = useState<string[]>([]);
   const [newTech, setNewTech] = useState("");
   const [activeTab, setActiveTab] = useState<"projects" | "skills" | "certifications" | "cv">("projects");
-  
+
+  // Fetch existing data
+  const { data: existingProjects } = useQuery<Project[]>({
+    queryKey: ["/api/projects"],
+    enabled: isAuthenticated,
+  });
+
+  const { data: existingSkills } = useQuery<Skill[]>({
+    queryKey: ["/api/skills"],
+    enabled: isAuthenticated,
+  });
+
+  const { data: existingCertifications } = useQuery<Certification[]>({
+    queryKey: ["/api/certifications"],
+    enabled: isAuthenticated,
+  });
+
   // CV state
   const [cvData, setCvData] = useState<InsertCvFile>({
     filename: "",
@@ -68,6 +84,7 @@ export default function Admin() {
     featured: false,
   });
 
+  // Add mutations
   const addCvMutation = useMutation({
     mutationFn: async (cv: InsertCvFile) => {
       const response = await apiRequest("POST", "/api/cv/manual", cv);
@@ -76,12 +93,12 @@ export default function Admin() {
     onSuccess: () => {
       toast({
         title: "CV Added!",
-        description: "Your CV has been successfully uploaded.",
+        description: "Your CV has been successfully added.",
       });
       queryClient.invalidateQueries({ queryKey: ["/api/cv"] });
       setCvData({ filename: "", fileUrl: "" });
     },
-    onError: (error) => {
+    onError: () => {
       toast({
         title: "Error",
         description: "Failed to add CV. Please try again.",
@@ -110,7 +127,7 @@ export default function Admin() {
         featured: false,
       });
     },
-    onError: (error) => {
+    onError: () => {
       toast({
         title: "Error",
         description: "Failed to add skill. Please try again.",
@@ -145,7 +162,7 @@ export default function Admin() {
       });
       setCertSkills([]);
     },
-    onError: (error) => {
+    onError: () => {
       toast({
         title: "Error",
         description: "Failed to add certification. Please try again.",
@@ -179,7 +196,7 @@ export default function Admin() {
       });
       setTechnologies([]);
     },
-    onError: (error) => {
+    onError: () => {
       toast({
         title: "Error",
         description: "Failed to add project. Please try again.",
@@ -188,6 +205,68 @@ export default function Admin() {
     },
   });
 
+  // Delete mutations
+  const deleteProjectMutation = useMutation({
+    mutationFn: async (id: string) => {
+      await apiRequest("DELETE", `/api/projects/${id}`);
+    },
+    onSuccess: () => {
+      toast({
+        title: "Project Deleted",
+        description: "Project has been successfully deleted.",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/projects"] });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to delete project.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const deleteSkillMutation = useMutation({
+    mutationFn: async (id: string) => {
+      await apiRequest("DELETE", `/api/skills/${id}`);
+    },
+    onSuccess: () => {
+      toast({
+        title: "Skill Deleted",
+        description: "Skill has been successfully deleted.",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/skills"] });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to delete skill.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const deleteCertificationMutation = useMutation({
+    mutationFn: async (id: string) => {
+      await apiRequest("DELETE", `/api/certifications/${id}`);
+    },
+    onSuccess: () => {
+      toast({
+        title: "Certification Deleted",
+        description: "Certification has been successfully deleted.",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/certifications"] });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to delete certification.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Form handlers
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const projectData = {
@@ -356,595 +435,673 @@ export default function Admin() {
 
           <Card className="bg-white shadow-lg">
             <CardContent className="p-8">
+              {/* PROJECTS TAB */}
               {activeTab === "projects" && (
-                <form onSubmit={handleSubmit} className="space-y-6">
-                <div className="grid md:grid-cols-2 gap-6">
-                  <div>
-                    <Label htmlFor="title" className="text-sm font-medium text-slate-700">
-                      Project Title *
-                    </Label>
-                    <Input
-                      id="title"
-                      type="text"
-                      value={formData.title}
-                      onChange={(e) => handleInputChange("title", e.target.value)}
-                      placeholder="e.g., Cloud Infrastructure Automation"
-                      required
-                      className="mt-1"
-                    />
-                  </div>
-
-                  <div>
-                    <Label htmlFor="category" className="text-sm font-medium text-slate-700">
-                      Category
-                    </Label>
-                    <Input
-                      id="category"
-                      type="text"
-                      value={formData.category || ""}
-                      onChange={(e) => handleInputChange("category", e.target.value)}
-                      placeholder="e.g., Infrastructure, Data Science, Web Development"
-                      className="mt-1"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <Label htmlFor="description" className="text-sm font-medium text-slate-700">
-                    Description *
-                  </Label>
-                  <Textarea
-                    id="description"
-                    value={formData.description}
-                    onChange={(e) => handleInputChange("description", e.target.value)}
-                    placeholder="Describe your project..."
-                    rows={4}
-                    required
-                    className="mt-1"
-                  />
-                </div>
-
-                <div className="grid md:grid-cols-2 gap-6">
-                  <div>
-                    <Label htmlFor="organization" className="text-sm font-medium text-slate-700">
-                      Organization/Company
-                    </Label>
-                    <Input
-                      id="organization"
-                      type="text"
-                      value={formData.organization || ""}
-                      onChange={(e) => handleInputChange("organization", e.target.value)}
-                      placeholder="e.g., MSF Holland Chad"
-                      className="mt-1"
-                    />
-                  </div>
-
-                  <div>
-                    <Label htmlFor="period" className="text-sm font-medium text-slate-700">
-                      Time Period
-                    </Label>
-                    <Input
-                      id="period"
-                      type="text"
-                      value={formData.period || ""}
-                      onChange={(e) => handleInputChange("period", e.target.value)}
-                      placeholder="e.g., 2023-2024"
-                      className="mt-1"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <Label className="text-sm font-medium text-slate-700">
-                    Technologies
-                  </Label>
-                  <div className="flex gap-2 mt-2 mb-3">
-                    <Input
-                      type="text"
-                      value={newTech}
-                      onChange={(e) => setNewTech(e.target.value)}
-                      placeholder="Add technology..."
-                      onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addTechnology())}
-                      className="flex-1"
-                    />
-                    <Button type="button" onClick={addTechnology} size="sm">
-                      <Plus className="w-4 h-4" />
-                    </Button>
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    {technologies.map((tech, index) => (
-                      <Badge key={index} variant="secondary" className="flex items-center gap-1">
-                        {tech}
-                        <button
-                          type="button"
-                          onClick={() => removeTechnology(tech)}
-                          className="ml-1 hover:text-red-600"
-                        >
-                          <X className="w-3 h-3" />
-                        </button>
-                      </Badge>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="grid md:grid-cols-2 gap-6">
-                  <div>
-                    <Label htmlFor="projectUrl" className="text-sm font-medium text-slate-700">
-                      Project URL
-                    </Label>
-                    <Input
-                      id="projectUrl"
-                      type="url"
-                      value={formData.projectUrl || ""}
-                      onChange={(e) => handleInputChange("projectUrl", e.target.value)}
-                      placeholder="https://project-demo.com"
-                      className="mt-1"
-                    />
-                  </div>
-
-                  <div>
-                    <Label htmlFor="githubUrl" className="text-sm font-medium text-slate-700">
-                      GitHub URL
-                    </Label>
-                    <Input
-                      id="githubUrl"
-                      type="url"
-                      value={formData.githubUrl || ""}
-                      onChange={(e) => handleInputChange("githubUrl", e.target.value)}
-                      placeholder="https://github.com/username/repo"
-                      className="mt-1"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <Label htmlFor="imageUrl" className="text-sm font-medium text-slate-700">
-                    Image URL
-                  </Label>
-                  <Input
-                    id="imageUrl"
-                    type="url"
-                    value={formData.imageUrl || ""}
-                    onChange={(e) => handleInputChange("imageUrl", e.target.value)}
-                    placeholder="https://example.com/project-image.jpg"
-                    className="mt-1"
-                  />
-                </div>
-
-                <div className="flex items-center space-x-2">
-                  <input
-                    id="featured"
-                    type="checkbox"
-                    checked={formData.featured || false}
-                    onChange={(e) => handleInputChange("featured", e.target.checked)}
-                    className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
-                  />
-                  <Label htmlFor="featured" className="text-sm font-medium text-slate-700">
-                    Featured Project
-                  </Label>
-                </div>
-
-                <div className="flex gap-4 pt-6">
-                  <Button
-                    type="submit"
-                    disabled={addProjectMutation.isPending}
-                    className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 font-medium"
-                  >
-                    {addProjectMutation.isPending ? (
-                      <>
-                        <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2" />
-                        Adding...
-                      </>
-                    ) : (
-                      <>
-                        <Plus className="w-4 h-4 mr-2" />
-                        Add Project
-                      </>
-                    )}
-                  </Button>
+                <div className="space-y-8">
+                  {/* Existing Projects List */}
+                  {existingProjects && existingProjects.length > 0 && (
+                    <div>
+                      <h3 className="text-lg font-semibold text-slate-900 mb-4">Existing Projects</h3>
+                      <div className="grid gap-4">
+                        {existingProjects.map((project) => (
+                          <div key={project.id} className="bg-gray-50 rounded-lg p-4 flex justify-between items-start">
+                            <div className="flex-1">
+                              <h4 className="font-medium text-slate-900">{project.title}</h4>
+                              <p className="text-sm text-slate-600 mt-1">{project.description}</p>
+                              <div className="flex flex-wrap gap-1 mt-2">
+                                {project.technologies?.map((tech, index) => (
+                                  <Badge key={index} variant="outline" className="text-xs">
+                                    {tech}
+                                  </Badge>
+                                ))}
+                              </div>
+                              {project.featured && (
+                                <Badge className="mt-2 bg-orange-100 text-orange-800">Featured</Badge>
+                              )}
+                            </div>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => deleteProjectMutation.mutate(project.id)}
+                              disabled={deleteProjectMutation.isPending}
+                              className="text-red-600 hover:text-red-800 hover:bg-red-50"
+                              data-testid={`button-delete-project-${project.id}`}
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </Button>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                   
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => window.location.href = "/"}
-                    className="px-8 py-3"
-                  >
-                    Back to Portfolio
-                  </Button>
+                  {/* Add New Project Form */}
+                  <div>
+                    <h3 className="text-lg font-semibold text-slate-900 mb-4">Add New Project</h3>
+                    <form onSubmit={handleSubmit} className="space-y-6">
+                      <div className="grid md:grid-cols-2 gap-6">
+                        <div>
+                          <Label htmlFor="title" className="text-sm font-medium text-slate-700">
+                            Project Title *
+                          </Label>
+                          <Input
+                            id="title"
+                            type="text"
+                            value={formData.title}
+                            onChange={(e) => handleInputChange("title", e.target.value)}
+                            placeholder="e.g., Cloud Infrastructure Automation"
+                            required
+                            className="mt-1"
+                          />
+                        </div>
+
+                        <div>
+                          <Label htmlFor="category" className="text-sm font-medium text-slate-700">
+                            Category
+                          </Label>
+                          <Input
+                            id="category"
+                            type="text"
+                            value={formData.category || ""}
+                            onChange={(e) => handleInputChange("category", e.target.value)}
+                            placeholder="e.g., Infrastructure, Data Science, Web Development"
+                            className="mt-1"
+                          />
+                        </div>
+                      </div>
+
+                      <div>
+                        <Label htmlFor="description" className="text-sm font-medium text-slate-700">
+                          Description *
+                        </Label>
+                        <Textarea
+                          id="description"
+                          value={formData.description}
+                          onChange={(e) => handleInputChange("description", e.target.value)}
+                          placeholder="Describe your project..."
+                          rows={4}
+                          required
+                          className="mt-1"
+                        />
+                      </div>
+
+                      <div className="grid md:grid-cols-2 gap-6">
+                        <div>
+                          <Label htmlFor="organization" className="text-sm font-medium text-slate-700">
+                            Organization/Company
+                          </Label>
+                          <Input
+                            id="organization"
+                            type="text"
+                            value={formData.organization || ""}
+                            onChange={(e) => handleInputChange("organization", e.target.value)}
+                            placeholder="e.g., MSF Holland Chad"
+                            className="mt-1"
+                          />
+                        </div>
+
+                        <div>
+                          <Label htmlFor="period" className="text-sm font-medium text-slate-700">
+                            Time Period
+                          </Label>
+                          <Input
+                            id="period"
+                            type="text"
+                            value={formData.period || ""}
+                            onChange={(e) => handleInputChange("period", e.target.value)}
+                            placeholder="e.g., 2023-2024"
+                            className="mt-1"
+                          />
+                        </div>
+                      </div>
+
+                      <div>
+                        <Label className="text-sm font-medium text-slate-700">
+                          Technologies
+                        </Label>
+                        <div className="flex gap-2 mt-2 mb-3">
+                          <Input
+                            type="text"
+                            value={newTech}
+                            onChange={(e) => setNewTech(e.target.value)}
+                            placeholder="Add technology..."
+                            onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addTechnology())}
+                            className="flex-1"
+                          />
+                          <Button type="button" onClick={addTechnology} size="sm">
+                            <Plus className="w-4 h-4" />
+                          </Button>
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                          {technologies.map((tech, index) => (
+                            <Badge key={index} variant="secondary" className="flex items-center gap-1">
+                              {tech}
+                              <button
+                                type="button"
+                                onClick={() => removeTechnology(tech)}
+                                className="ml-1 hover:text-red-600"
+                              >
+                                <X className="w-3 h-3" />
+                              </button>
+                            </Badge>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="grid md:grid-cols-2 gap-6">
+                        <div>
+                          <Label htmlFor="projectUrl" className="text-sm font-medium text-slate-700">
+                            Project URL
+                          </Label>
+                          <Input
+                            id="projectUrl"
+                            type="url"
+                            value={formData.projectUrl || ""}
+                            onChange={(e) => handleInputChange("projectUrl", e.target.value)}
+                            placeholder="https://project-demo.com"
+                            className="mt-1"
+                          />
+                        </div>
+
+                        <div>
+                          <Label htmlFor="githubUrl" className="text-sm font-medium text-slate-700">
+                            GitHub URL
+                          </Label>
+                          <Input
+                            id="githubUrl"
+                            type="url"
+                            value={formData.githubUrl || ""}
+                            onChange={(e) => handleInputChange("githubUrl", e.target.value)}
+                            placeholder="https://github.com/username/repo"
+                            className="mt-1"
+                          />
+                        </div>
+                      </div>
+
+                      <div>
+                        <Label htmlFor="imageUrl" className="text-sm font-medium text-slate-700">
+                          Image URL
+                        </Label>
+                        <Input
+                          id="imageUrl"
+                          type="url"
+                          value={formData.imageUrl || ""}
+                          onChange={(e) => handleInputChange("imageUrl", e.target.value)}
+                          placeholder="https://example.com/project-image.jpg"
+                          className="mt-1"
+                        />
+                      </div>
+
+                      <div className="flex items-center space-x-2">
+                        <input
+                          id="featured"
+                          type="checkbox"
+                          checked={formData.featured || false}
+                          onChange={(e) => handleInputChange("featured", e.target.checked)}
+                          className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                        />
+                        <Label htmlFor="featured" className="text-sm font-medium text-slate-700">
+                          Featured Project
+                        </Label>
+                      </div>
+
+                      <div className="flex gap-4 pt-6">
+                        <Button
+                          type="submit"
+                          disabled={addProjectMutation.isPending}
+                          className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 font-medium"
+                        >
+                          {addProjectMutation.isPending ? (
+                            <>
+                              <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2" />
+                              Adding...
+                            </>
+                          ) : (
+                            <>
+                              <Plus className="w-4 h-4 mr-2" />
+                              Add Project
+                            </>
+                          )}
+                        </Button>
+                        
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={() => window.location.href = "/"}
+                          className="px-8 py-3"
+                        >
+                          Back to Portfolio
+                        </Button>
+                      </div>
+                    </form>
+                  </div>
                 </div>
-              </form>
               )}
 
+              {/* SKILLS TAB */}
               {activeTab === "skills" && (
-                <form onSubmit={handleSkillSubmit} className="space-y-6">
-                  <div className="text-center mb-6">
-                    <Code className="w-12 h-12 text-blue-600 mx-auto mb-4" />
-                    <h3 className="text-xl font-semibold text-slate-900 mb-2">Add New Skill</h3>
-                    <p className="text-slate-600">Add technical skills to showcase your expertise</p>
-                  </div>
-
-                  <div className="grid md:grid-cols-2 gap-6">
+                <div className="space-y-8">
+                  {/* Existing Skills List */}
+                  {existingSkills && existingSkills.length > 0 && (
                     <div>
-                      <Label htmlFor="skill-name" className="text-sm font-medium text-slate-700">
-                        Skill Name *
-                      </Label>
-                      <Input
-                        id="skill-name"
-                        type="text"
-                        value={skillData.name}
-                        onChange={(e) => handleSkillInputChange("name", e.target.value)}
-                        placeholder="e.g., React, AWS, Docker"
-                        required
-                        className="mt-1"
-                        data-testid="input-skill-name"
-                      />
+                      <h3 className="text-lg font-semibold text-slate-900 mb-4">Existing Skills</h3>
+                      <div className="grid gap-4">
+                        {existingSkills.map((skill) => (
+                          <div key={skill.id} className="bg-gray-50 rounded-lg p-4 flex justify-between items-center">
+                            <div className="flex-1">
+                              <div className="flex items-center justify-between mb-2">
+                                <h4 className="font-medium text-slate-900">{skill.name}</h4>
+                                <Badge variant="outline" className="text-xs">
+                                  {skill.level}%
+                                </Badge>
+                              </div>
+                              <p className="text-sm text-slate-600">{skill.category}</p>
+                              {skill.description && (
+                                <p className="text-sm text-slate-500 mt-1">{skill.description}</p>
+                              )}
+                              {skill.featured && (
+                                <Badge className="mt-2 bg-orange-100 text-orange-800">Featured</Badge>
+                              )}
+                            </div>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => deleteSkillMutation.mutate(skill.id)}
+                              disabled={deleteSkillMutation.isPending}
+                              className="text-red-600 hover:text-red-800 hover:bg-red-50 ml-4"
+                              data-testid={`button-delete-skill-${skill.id}`}
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </Button>
+                          </div>
+                        ))}
+                      </div>
                     </div>
-
-                    <div>
-                      <Label htmlFor="skill-category" className="text-sm font-medium text-slate-700">
-                        Category *
-                      </Label>
-                      <Input
-                        id="skill-category"
-                        type="text"
-                        value={skillData.category}
-                        onChange={(e) => handleSkillInputChange("category", e.target.value)}
-                        placeholder="e.g., Frontend, Backend, Cloud, DevOps"
-                        required
-                        className="mt-1"
-                        data-testid="input-skill-category"
-                      />
-                    </div>
-                  </div>
-
+                  )}
+                  
+                  {/* Add New Skill Form */}
                   <div>
-                    <Label htmlFor="skill-level" className="text-sm font-medium text-slate-700">
-                      Skill Level (1-100) *
-                    </Label>
-                    <Input
-                      id="skill-level"
-                      type="number"
-                      min="1"
-                      max="100"
-                      value={skillData.level}
-                      onChange={(e) => handleSkillInputChange("level", parseInt(e.target.value))}
-                      placeholder="75"
-                      required
-                      className="mt-1"
-                      data-testid="input-skill-level"
-                    />
-                  </div>
+                    <h3 className="text-lg font-semibold text-slate-900 mb-4">Add New Skill</h3>
+                    <form onSubmit={handleSkillSubmit} className="space-y-6">
+                      <div className="text-center mb-6">
+                        <Code className="w-12 h-12 text-blue-600 mx-auto mb-4" />
+                        <h3 className="text-xl font-semibold text-slate-900 mb-2">Add New Skill</h3>
+                        <p className="text-slate-600">Add technical skills to showcase your expertise</p>
+                      </div>
 
-                  <div>
-                    <Label htmlFor="skill-description" className="text-sm font-medium text-slate-700">
-                      Description
-                    </Label>
-                    <Textarea
-                      id="skill-description"
-                      value={skillData.description || ""}
-                      onChange={(e) => handleSkillInputChange("description", e.target.value)}
-                      placeholder="Brief description of your experience with this skill..."
-                      rows={3}
-                      className="mt-1"
-                      data-testid="textarea-skill-description"
-                    />
-                  </div>
+                      <div className="grid md:grid-cols-2 gap-6">
+                        <div>
+                          <Label htmlFor="skill-name" className="text-sm font-medium text-slate-700">
+                            Skill Name *
+                          </Label>
+                          <Input
+                            id="skill-name"
+                            type="text"
+                            value={skillData.name}
+                            onChange={(e) => handleSkillInputChange("name", e.target.value)}
+                            placeholder="e.g., React, AWS, Docker"
+                            required
+                            className="mt-1"
+                            data-testid="input-skill-name"
+                          />
+                        </div>
 
-                  <div>
-                    <Label htmlFor="skill-icon" className="text-sm font-medium text-slate-700">
-                      Icon (Lucide icon name or URL)
-                    </Label>
-                    <Input
-                      id="skill-icon"
-                      type="text"
-                      value={skillData.icon || ""}
-                      onChange={(e) => handleSkillInputChange("icon", e.target.value)}
-                      placeholder="e.g., Code, Cloud, Database"
-                      className="mt-1"
-                      data-testid="input-skill-icon"
-                    />
-                  </div>
+                        <div>
+                          <Label htmlFor="skill-category" className="text-sm font-medium text-slate-700">
+                            Category *
+                          </Label>
+                          <Input
+                            id="skill-category"
+                            type="text"
+                            value={skillData.category}
+                            onChange={(e) => handleSkillInputChange("category", e.target.value)}
+                            placeholder="e.g., Frontend, Backend, Cloud, DevOps"
+                            required
+                            className="mt-1"
+                            data-testid="input-skill-category"
+                          />
+                        </div>
+                      </div>
 
-                  <div className="flex items-center space-x-2">
-                    <input
-                      id="skill-featured"
-                      type="checkbox"
-                      checked={skillData.featured || false}
-                      onChange={(e) => handleSkillInputChange("featured", e.target.checked)}
-                      className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
-                      data-testid="checkbox-skill-featured"
-                    />
-                    <Label htmlFor="skill-featured" className="text-sm font-medium text-slate-700">
-                      Featured Skill
-                    </Label>
-                  </div>
+                      <div>
+                        <Label htmlFor="skill-level" className="text-sm font-medium text-slate-700">
+                          Skill Level (1-100) *
+                        </Label>
+                        <Input
+                          id="skill-level"
+                          type="number"
+                          min="1"
+                          max="100"
+                          value={skillData.level}
+                          onChange={(e) => handleSkillInputChange("level", parseInt(e.target.value))}
+                          placeholder="75"
+                          required
+                          className="mt-1"
+                          data-testid="input-skill-level"
+                        />
+                      </div>
 
-                  <div className="flex gap-4 pt-6">
-                    <Button
-                      type="submit"
-                      disabled={addSkillMutation.isPending}
-                      className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 font-medium"
-                      data-testid="button-add-skill"
-                    >
-                      {addSkillMutation.isPending ? (
-                        <>
-                          <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2" />
-                          Adding...
-                        </>
-                      ) : (
-                        <>
-                          <Plus className="w-4 h-4 mr-2" />
-                          Add Skill
-                        </>
-                      )}
-                    </Button>
-                    
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={() => window.location.href = "/"}
-                      className="px-8 py-3"
-                      data-testid="button-back-portfolio"
-                    >
-                      Back to Portfolio
-                    </Button>
+                      <div>
+                        <Label htmlFor="skill-description" className="text-sm font-medium text-slate-700">
+                          Description
+                        </Label>
+                        <Textarea
+                          id="skill-description"
+                          value={skillData.description || ""}
+                          onChange={(e) => handleSkillInputChange("description", e.target.value)}
+                          placeholder="Brief description of your experience with this skill..."
+                          rows={3}
+                          className="mt-1"
+                          data-testid="textarea-skill-description"
+                        />
+                      </div>
+
+                      <div>
+                        <Label htmlFor="skill-icon" className="text-sm font-medium text-slate-700">
+                          Icon (Lucide icon name or URL)
+                        </Label>
+                        <Input
+                          id="skill-icon"
+                          type="text"
+                          value={skillData.icon || ""}
+                          onChange={(e) => handleSkillInputChange("icon", e.target.value)}
+                          placeholder="e.g., Code, Cloud, Database"
+                          className="mt-1"
+                          data-testid="input-skill-icon"
+                        />
+                      </div>
+
+                      <div className="flex items-center space-x-2">
+                        <input
+                          id="skill-featured"
+                          type="checkbox"
+                          checked={skillData.featured || false}
+                          onChange={(e) => handleSkillInputChange("featured", e.target.checked)}
+                          className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                          data-testid="checkbox-skill-featured"
+                        />
+                        <Label htmlFor="skill-featured" className="text-sm font-medium text-slate-700">
+                          Featured Skill
+                        </Label>
+                      </div>
+
+                      <div className="flex gap-4 pt-6">
+                        <Button
+                          type="submit"
+                          disabled={addSkillMutation.isPending}
+                          className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 font-medium"
+                          data-testid="button-add-skill"
+                        >
+                          {addSkillMutation.isPending ? (
+                            <>
+                              <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2" />
+                              Adding...
+                            </>
+                          ) : (
+                            <>
+                              <Plus className="w-4 h-4 mr-2" />
+                              Add Skill
+                            </>
+                          )}
+                        </Button>
+                        
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={() => window.location.href = "/"}
+                          className="px-8 py-3"
+                          data-testid="button-back-portfolio"
+                        >
+                          Back to Portfolio
+                        </Button>
+                      </div>
+                    </form>
                   </div>
-                </form>
+                </div>
               )}
 
+              {/* CERTIFICATIONS TAB */}
               {activeTab === "certifications" && (
-                <form onSubmit={handleCertificationSubmit} className="space-y-6">
-                  <div className="text-center mb-6">
-                    <Award className="w-12 h-12 text-blue-600 mx-auto mb-4" />
-                    <h3 className="text-xl font-semibold text-slate-900 mb-2">Add Certification</h3>
-                    <p className="text-slate-600">Add professional certifications and achievements</p>
-                  </div>
-
-                  <div className="grid md:grid-cols-2 gap-6">
+                <div className="space-y-8">
+                  {/* Existing Certifications List */}
+                  {existingCertifications && existingCertifications.length > 0 && (
                     <div>
-                      <Label htmlFor="cert-name" className="text-sm font-medium text-slate-700">
-                        Certification Name *
-                      </Label>
-                      <Input
-                        id="cert-name"
-                        type="text"
-                        value={certificationData.name}
-                        onChange={(e) => handleCertificationInputChange("name", e.target.value)}
-                        placeholder="e.g., AWS Solutions Architect"
-                        required
-                        className="mt-1"
-                        data-testid="input-cert-name"
-                      />
+                      <h3 className="text-lg font-semibold text-slate-900 mb-4">Existing Certifications</h3>
+                      <div className="grid gap-4">
+                        {existingCertifications.map((cert) => (
+                          <div key={cert.id} className="bg-gray-50 rounded-lg p-4 flex justify-between items-start">
+                            <div className="flex-1">
+                              <h4 className="font-medium text-slate-900">{cert.name}</h4>
+                              <p className="text-sm text-slate-600 mt-1">{cert.issuer}</p>
+                              {cert.description && (
+                                <p className="text-sm text-slate-500 mt-1">{cert.description}</p>
+                              )}
+                              <div className="flex flex-wrap gap-1 mt-2">
+                                <Badge variant="outline" className="text-xs">
+                                  {cert.category}
+                                </Badge>
+                                {cert.issueDate && (
+                                  <Badge variant="outline" className="text-xs">
+                                    {cert.issueDate}
+                                  </Badge>
+                                )}
+                              </div>
+                              {cert.featured && (
+                                <Badge className="mt-2 bg-orange-100 text-orange-800">Featured</Badge>
+                              )}
+                            </div>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => deleteCertificationMutation.mutate(cert.id)}
+                              disabled={deleteCertificationMutation.isPending}
+                              className="text-red-600 hover:text-red-800 hover:bg-red-50 ml-4"
+                              data-testid={`button-delete-certification-${cert.id}`}
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </Button>
+                          </div>
+                        ))}
+                      </div>
                     </div>
-
-                    <div>
-                      <Label htmlFor="cert-issuer" className="text-sm font-medium text-slate-700">
-                        Issuer *
-                      </Label>
-                      <Input
-                        id="cert-issuer"
-                        type="text"
-                        value={certificationData.issuer}
-                        onChange={(e) => handleCertificationInputChange("issuer", e.target.value)}
-                        placeholder="e.g., Amazon Web Services"
-                        required
-                        className="mt-1"
-                        data-testid="input-cert-issuer"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid md:grid-cols-2 gap-6">
-                    <div>
-                      <Label htmlFor="cert-issue-date" className="text-sm font-medium text-slate-700">
-                        Issue Date *
-                      </Label>
-                      <Input
-                        id="cert-issue-date"
-                        type="text"
-                        value={certificationData.issueDate}
-                        onChange={(e) => handleCertificationInputChange("issueDate", e.target.value)}
-                        placeholder="e.g., March 2024"
-                        required
-                        className="mt-1"
-                        data-testid="input-cert-issue-date"
-                      />
-                    </div>
-
-                    <div>
-                      <Label htmlFor="cert-expiry-date" className="text-sm font-medium text-slate-700">
-                        Expiry Date
-                      </Label>
-                      <Input
-                        id="cert-expiry-date"
-                        type="text"
-                        value={certificationData.expiryDate || ""}
-                        onChange={(e) => handleCertificationInputChange("expiryDate", e.target.value)}
-                        placeholder="e.g., March 2027, or leave empty if no expiry"
-                        className="mt-1"
-                        data-testid="input-cert-expiry-date"
-                      />
-                    </div>
-                  </div>
-
+                  )}
+                  
+                  {/* Add New Certification Form */}
                   <div>
-                    <Label htmlFor="cert-category" className="text-sm font-medium text-slate-700">
-                      Category *
-                    </Label>
-                    <Input
-                      id="cert-category"
-                      type="text"
-                      value={certificationData.category}
-                      onChange={(e) => handleCertificationInputChange("category", e.target.value)}
-                      placeholder="e.g., professional, online_course"
-                      required
-                      className="mt-1"
-                      data-testid="input-cert-category"
-                    />
-                  </div>
+                    <h3 className="text-lg font-semibold text-slate-900 mb-4">Add New Certification</h3>
+                    <form onSubmit={handleCertificationSubmit} className="space-y-6">
+                      <div className="text-center mb-6">
+                        <Award className="w-12 h-12 text-blue-600 mx-auto mb-4" />
+                        <h3 className="text-xl font-semibold text-slate-900 mb-2">Add New Certification</h3>
+                        <p className="text-slate-600">Add professional certifications and achievements</p>
+                      </div>
 
-                  <div>
-                    <Label htmlFor="cert-description" className="text-sm font-medium text-slate-700">
-                      Description
-                    </Label>
-                    <Textarea
-                      id="cert-description"
-                      value={certificationData.description || ""}
-                      onChange={(e) => handleCertificationInputChange("description", e.target.value)}
-                      placeholder="Brief description of what this certification covers..."
-                      rows={3}
-                      className="mt-1"
-                      data-testid="textarea-cert-description"
-                    />
-                  </div>
+                      <div className="grid md:grid-cols-2 gap-6">
+                        <div>
+                          <Label htmlFor="cert-name" className="text-sm font-medium text-slate-700">
+                            Certification Name *
+                          </Label>
+                          <Input
+                            id="cert-name"
+                            type="text"
+                            value={certificationData.name}
+                            onChange={(e) => handleCertificationInputChange("name", e.target.value)}
+                            placeholder="e.g., AWS Solutions Architect"
+                            required
+                            className="mt-1"
+                          />
+                        </div>
 
-                  <div className="grid md:grid-cols-2 gap-6">
-                    <div>
-                      <Label htmlFor="cert-credential-id" className="text-sm font-medium text-slate-700">
-                        Credential ID
-                      </Label>
-                      <Input
-                        id="cert-credential-id"
-                        type="text"
-                        value={certificationData.credentialId || ""}
-                        onChange={(e) => handleCertificationInputChange("credentialId", e.target.value)}
-                        placeholder="Certification ID number"
-                        className="mt-1"
-                        data-testid="input-cert-credential-id"
-                      />
-                    </div>
+                        <div>
+                          <Label htmlFor="cert-issuer" className="text-sm font-medium text-slate-700">
+                            Issuer *
+                          </Label>
+                          <Input
+                            id="cert-issuer"
+                            type="text"
+                            value={certificationData.issuer}
+                            onChange={(e) => handleCertificationInputChange("issuer", e.target.value)}
+                            placeholder="e.g., Amazon Web Services"
+                            required
+                            className="mt-1"
+                          />
+                        </div>
+                      </div>
 
-                    <div>
-                      <Label htmlFor="cert-credential-url" className="text-sm font-medium text-slate-700">
-                        Credential URL
-                      </Label>
-                      <Input
-                        id="cert-credential-url"
-                        type="url"
-                        value={certificationData.credentialUrl || ""}
-                        onChange={(e) => handleCertificationInputChange("credentialUrl", e.target.value)}
-                        placeholder="Link to verify certification"
-                        className="mt-1"
-                        data-testid="input-cert-credential-url"
-                      />
-                    </div>
-                  </div>
+                      <div className="grid md:grid-cols-2 gap-6">
+                        <div>
+                          <Label htmlFor="cert-issue-date" className="text-sm font-medium text-slate-700">
+                            Issue Date
+                          </Label>
+                          <Input
+                            id="cert-issue-date"
+                            type="date"
+                            value={certificationData.issueDate || ""}
+                            onChange={(e) => handleCertificationInputChange("issueDate", e.target.value)}
+                            className="mt-1"
+                          />
+                        </div>
 
-                  <div>
-                    <Label htmlFor="cert-badge-url" className="text-sm font-medium text-slate-700">
-                      Badge URL
-                    </Label>
-                    <Input
-                      id="cert-badge-url"
-                      type="url"
-                      value={certificationData.badgeUrl || ""}
-                      onChange={(e) => handleCertificationInputChange("badgeUrl", e.target.value)}
-                      placeholder="Link to certification badge image"
-                      className="mt-1"
-                      data-testid="input-cert-badge-url"
-                    />
-                  </div>
+                        <div>
+                          <Label htmlFor="cert-expiry-date" className="text-sm font-medium text-slate-700">
+                            Expiry Date
+                          </Label>
+                          <Input
+                            id="cert-expiry-date"
+                            type="date"
+                            value={certificationData.expiryDate || ""}
+                            onChange={(e) => handleCertificationInputChange("expiryDate", e.target.value)}
+                            className="mt-1"
+                          />
+                        </div>
+                      </div>
 
-                  <div>
-                    <Label className="text-sm font-medium text-slate-700">
-                      Related Skills
-                    </Label>
-                    <div className="flex gap-2 mt-2 mb-3">
-                      <Input
-                        type="text"
-                        value={newCertSkill}
-                        onChange={(e) => setNewCertSkill(e.target.value)}
-                        placeholder="Add related skill..."
-                        onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addCertSkill())}
-                        className="flex-1"
-                        data-testid="input-cert-skill"
-                      />
-                      <Button type="button" onClick={addCertSkill} size="sm" data-testid="button-add-cert-skill">
-                        <Plus className="w-4 h-4" />
-                      </Button>
-                    </div>
-                    <div className="flex flex-wrap gap-2">
-                      {certSkills.map((skill, index) => (
-                        <Badge key={index} variant="secondary" className="flex items-center gap-1">
-                          {skill}
-                          <button
-                            type="button"
-                            onClick={() => removeCertSkill(skill)}
-                            className="ml-1 hover:text-red-600"
-                            data-testid={`button-remove-cert-skill-${index}`}
-                          >
-                            <X className="w-3 h-3" />
-                          </button>
-                        </Badge>
-                      ))}
-                    </div>
-                  </div>
+                      <div>
+                        <Label htmlFor="cert-description" className="text-sm font-medium text-slate-700">
+                          Description
+                        </Label>
+                        <Textarea
+                          id="cert-description"
+                          value={certificationData.description || ""}
+                          onChange={(e) => handleCertificationInputChange("description", e.target.value)}
+                          placeholder="Brief description of the certification..."
+                          rows={3}
+                          className="mt-1"
+                        />
+                      </div>
 
-                  <div className="flex items-center space-x-2">
-                    <input
-                      id="cert-featured"
-                      type="checkbox"
-                      checked={certificationData.featured || false}
-                      onChange={(e) => handleCertificationInputChange("featured", e.target.checked)}
-                      className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
-                      data-testid="checkbox-cert-featured"
-                    />
-                    <Label htmlFor="cert-featured" className="text-sm font-medium text-slate-700">
-                      Featured Certification
-                    </Label>
-                  </div>
+                      <div>
+                        <Label htmlFor="cert-category" className="text-sm font-medium text-slate-700">
+                          Category
+                        </Label>
+                        <Input
+                          id="cert-category"
+                          type="text"
+                          value={certificationData.category || ""}
+                          onChange={(e) => handleCertificationInputChange("category", e.target.value)}
+                          placeholder="e.g., Cloud, Security, Development"
+                          className="mt-1"
+                        />
+                      </div>
 
-                  <div className="flex gap-4 pt-6">
-                    <Button
-                      type="submit"
-                      disabled={addCertificationMutation.isPending}
-                      className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 font-medium"
-                      data-testid="button-add-certification"
-                    >
-                      {addCertificationMutation.isPending ? (
-                        <>
-                          <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2" />
-                          Adding...
-                        </>
-                      ) : (
-                        <>
-                          <Plus className="w-4 h-4 mr-2" />
-                          Add Certification
-                        </>
-                      )}
-                    </Button>
-                    
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={() => window.location.href = "/"}
-                      className="px-8 py-3"
-                      data-testid="button-back-portfolio-cert"
-                    >
-                      Back to Portfolio
-                    </Button>
+                      <div>
+                        <Label className="text-sm font-medium text-slate-700">
+                          Related Skills
+                        </Label>
+                        <div className="flex gap-2 mt-2 mb-3">
+                          <Input
+                            type="text"
+                            value={newCertSkill}
+                            onChange={(e) => setNewCertSkill(e.target.value)}
+                            placeholder="Add skill..."
+                            onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addCertSkill())}
+                            className="flex-1"
+                          />
+                          <Button type="button" onClick={addCertSkill} size="sm">
+                            <Plus className="w-4 h-4" />
+                          </Button>
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                          {certSkills.map((skill, index) => (
+                            <Badge key={index} variant="secondary" className="flex items-center gap-1">
+                              {skill}
+                              <button
+                                type="button"
+                                onClick={() => removeCertSkill(skill)}
+                                className="ml-1 hover:text-red-600"
+                              >
+                                <X className="w-3 h-3" />
+                              </button>
+                            </Badge>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="flex items-center space-x-2">
+                        <input
+                          id="cert-featured"
+                          type="checkbox"
+                          checked={certificationData.featured || false}
+                          onChange={(e) => handleCertificationInputChange("featured", e.target.checked)}
+                          className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                        />
+                        <Label htmlFor="cert-featured" className="text-sm font-medium text-slate-700">
+                          Featured Certification
+                        </Label>
+                      </div>
+
+                      <div className="flex gap-4 pt-6">
+                        <Button
+                          type="submit"
+                          disabled={addCertificationMutation.isPending}
+                          className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 font-medium"
+                        >
+                          {addCertificationMutation.isPending ? (
+                            <>
+                              <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2" />
+                              Adding...
+                            </>
+                          ) : (
+                            <>
+                              <Plus className="w-4 h-4 mr-2" />
+                              Add Certification
+                            </>
+                          )}
+                        </Button>
+                        
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={() => window.location.href = "/"}
+                          className="px-8 py-3"
+                        >
+                          Back to Portfolio
+                        </Button>
+                      </div>
+                    </form>
                   </div>
-                </form>
+                </div>
               )}
 
+              {/* CV TAB */}
               {activeTab === "cv" && (
                 <form onSubmit={handleCvSubmit} className="space-y-6">
                   <div className="text-center mb-6">
-                    <Upload className="w-12 h-12 text-blue-600 mx-auto mb-4" />
-                    <h3 className="text-xl font-semibold text-slate-900 mb-2">Upload CV</h3>
-                    <p className="text-slate-600">Add your CV file to enable downloads from your portfolio</p>
+                    <FileText className="w-12 h-12 text-blue-600 mx-auto mb-4" />
+                    <h3 className="text-xl font-semibold text-slate-900 mb-2">CV Management</h3>
+                    <p className="text-slate-600">Add your CV file for download</p>
                   </div>
 
                   <div>
                     <Label htmlFor="cv-filename" className="text-sm font-medium text-slate-700">
-                      File Name *
+                      CV Filename *
                     </Label>
                     <Input
                       id="cv-filename"
                       type="text"
                       value={cvData.filename}
                       onChange={(e) => handleCvInputChange("filename", e.target.value)}
-                      placeholder="e.g., Abakar_Mahamat_CV.pdf"
+                      placeholder="e.g., Abakar-Mahamat-CV-2024.pdf"
                       required
                       className="mt-1"
                     />
@@ -952,20 +1109,17 @@ export default function Admin() {
 
                   <div>
                     <Label htmlFor="cv-url" className="text-sm font-medium text-slate-700">
-                      File URL *
+                      CV File URL *
                     </Label>
                     <Input
                       id="cv-url"
                       type="url"
                       value={cvData.fileUrl}
                       onChange={(e) => handleCvInputChange("fileUrl", e.target.value)}
-                      placeholder="https://drive.google.com/uc?id=YOUR_FILE_ID or direct PDF link"
+                      placeholder="https://example.com/cv.pdf"
                       required
                       className="mt-1"
                     />
-                    <p className="text-xs text-slate-500 mt-1">
-                      For Google Drive: Share your file publicly and use the format above
-                    </p>
                   </div>
 
                   <div className="flex gap-4 pt-6">
@@ -977,12 +1131,12 @@ export default function Admin() {
                       {addCvMutation.isPending ? (
                         <>
                           <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2" />
-                          Uploading...
+                          Adding...
                         </>
                       ) : (
                         <>
                           <Upload className="w-4 h-4 mr-2" />
-                          Upload CV
+                          Add CV
                         </>
                       )}
                     </Button>

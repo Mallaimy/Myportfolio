@@ -56,7 +56,7 @@ export interface IStorage {
   getCvFiles(): Promise<CvFile[]>;
   getActiveCvFile(): Promise<CvFile | undefined>;
   createCvFile(file: InsertCvFile): Promise<CvFile>;
-  setActiveCvFile(id: string): Promise<void>;
+  activateCvFile(id: string): Promise<void>;
   deleteCvFile(id: string): Promise<void>;
   
   // Skills operations

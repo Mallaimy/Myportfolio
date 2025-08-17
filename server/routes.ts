@@ -237,7 +237,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.put('/api/cv/:id/activate', isAuthenticated, async (req, res) => {
     try {
       const { id } = req.params;
-      await storage.setActiveCvFile(id);
+      await storage.activateCvFile(id);
       res.json({ message: "CV activated successfully" });
     } catch (error) {
       console.error("Error activating CV:", error);
