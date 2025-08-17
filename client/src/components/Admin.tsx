@@ -10,7 +10,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
-import { Plus, X, FileText, Upload, Code, Award, Trash2, Mail, MessageSquare } from "lucide-react";
+import { Plus, X, FileText, Upload, Code, Award, Trash2, Mail, MessageSquare, Edit } from "lucide-react";
 import type { InsertProject, InsertCvFile, InsertSkill, InsertCertification, Project, Skill, Certification, ContactMessage } from "@shared/schema";
 
 export default function Admin() {
@@ -75,6 +75,11 @@ export default function Admin() {
 
   const [certSkills, setCertSkills] = useState<string[]>([]);
   const [newCertSkill, setNewCertSkill] = useState("");
+  
+  // Edit states
+  const [editingProject, setEditingProject] = useState<Project | null>(null);
+  const [editingSkill, setEditingSkill] = useState<Skill | null>(null);
+  const [editingCertification, setEditingCertification] = useState<Certification | null>(null);
   
   const [formData, setFormData] = useState<InsertProject>({
     title: "",
@@ -205,6 +210,72 @@ export default function Admin() {
       toast({
         title: "Error",
         description: "Failed to add project. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const updateProjectMutation = useMutation({
+    mutationFn: async ({ id, data }: { id: string, data: Partial<InsertProject> }) => {
+      const response = await apiRequest("PUT", `/api/projects/${id}`, data);
+      return await response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Project Updated!",
+        description: "Your project has been successfully updated.",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/projects"] });
+      setEditingProject(null);
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to update project. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const updateSkillMutation = useMutation({
+    mutationFn: async ({ id, data }: { id: string, data: Partial<InsertSkill> }) => {
+      const response = await apiRequest("PUT", `/api/skills/${id}`, data);
+      return await response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Skill Updated!",
+        description: "Your skill has been successfully updated.",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/skills"] });
+      setEditingSkill(null);
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to update skill. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const updateCertificationMutation = useMutation({
+    mutationFn: async ({ id, data }: { id: string, data: Partial<InsertCertification> }) => {
+      const response = await apiRequest("PUT", `/api/certifications/${id}`, data);
+      return await response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Certification Updated!",
+        description: "Your certification has been successfully updated.",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/certifications"] });
+      setEditingCertification(null);
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to update certification. Please try again.",
         variant: "destructive",
       });
     },
@@ -475,19 +546,97 @@ export default function Admin() {
                                 <Badge className="mt-2 bg-orange-100 text-orange-800">Featured</Badge>
                               )}
                             </div>
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => deleteProjectMutation.mutate(project.id)}
-                              disabled={deleteProjectMutation.isPending}
-                              className="text-red-600 hover:text-red-800 hover:bg-red-50"
-                              data-testid={`button-delete-project-${project.id}`}
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </Button>
+                            <div className="flex gap-2">
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => setEditingProject(project)}
+                                className="text-blue-600 hover:text-blue-800 hover:bg-blue-50"
+                                data-testid={`button-edit-project-${project.id}`}
+                              >
+                                <Edit className="w-4 h-4" />
+                              </Button>
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => deleteProjectMutation.mutate(project.id)}
+                                disabled={deleteProjectMutation.isPending}
+                                className="text-red-600 hover:text-red-800 hover:bg-red-50"
+                                data-testid={`button-delete-project-${project.id}`}
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </Button>
+                            </div>
                           </div>
                         ))}
                       </div>
+                    </div>
+                  )}
+
+                  {/* Edit Project Form */}
+                  {editingProject && (
+                    <div className="bg-blue-50 border border-blue-200 rounded-lg p-6 mb-8">
+                      <div className="flex justify-between items-center mb-4">
+                        <h3 className="text-lg font-semibold text-slate-900">Edit Project: {editingProject.title}</h3>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setEditingProject(null)}
+                        >
+                          <X className="w-4 h-4" />
+                        </Button>
+                      </div>
+                      <form onSubmit={(e) => {
+                        e.preventDefault();
+                        const formData = new FormData(e.target as HTMLFormElement);
+                        const updatedData = {
+                          title: formData.get('edit-title') as string,
+                          description: formData.get('edit-description') as string,
+                          organization: formData.get('edit-organization') as string,
+                          period: formData.get('edit-period') as string,
+                          category: formData.get('edit-category') as string,
+                          imageUrl: formData.get('edit-imageUrl') as string,
+                          projectUrl: formData.get('edit-projectUrl') as string,
+                          githubUrl: formData.get('edit-githubUrl') as string,
+                          featured: formData.get('edit-featured') === 'on',
+                          technologies: editingProject.technologies, // Keep existing for now
+                        };
+                        updateProjectMutation.mutate({ id: editingProject.id, data: updatedData });
+                      }} className="grid md:grid-cols-2 gap-4">
+                        <Input name="edit-title" defaultValue={editingProject.title} placeholder="Project Title" required />
+                        <Input name="edit-category" defaultValue={editingProject.category || ''} placeholder="Category" />
+                        <Input name="edit-organization" defaultValue={editingProject.organization || ''} placeholder="Organization" />
+                        <Input name="edit-period" defaultValue={editingProject.period || ''} placeholder="Period" />
+                        <Input name="edit-imageUrl" defaultValue={editingProject.imageUrl || ''} placeholder="Image URL" />
+                        <Input name="edit-projectUrl" defaultValue={editingProject.projectUrl || ''} placeholder="Project URL" />
+                        <Input name="edit-githubUrl" defaultValue={editingProject.githubUrl || ''} placeholder="GitHub URL" />
+                        <div className="flex items-center space-x-2">
+                          <input
+                            type="checkbox"
+                            name="edit-featured"
+                            id="edit-featured"
+                            defaultChecked={editingProject.featured || false}
+                            className="w-4 h-4"
+                          />
+                          <Label htmlFor="edit-featured">Featured Project</Label>
+                        </div>
+                        <div className="md:col-span-2">
+                          <Textarea
+                            name="edit-description"
+                            defaultValue={editingProject.description || ''}
+                            placeholder="Project Description"
+                            rows={3}
+                          />
+                        </div>
+                        <div className="md:col-span-2 flex gap-2">
+                          <Button type="submit" disabled={updateProjectMutation.isPending}>
+                            {updateProjectMutation.isPending ? 'Updating...' : 'Update Project'}
+                          </Button>
+                          <Button type="button" variant="outline" onClick={() => setEditingProject(null)}>
+                            Cancel
+                          </Button>
+                        </div>
+                      </form>
                     </div>
                   )}
                   
