@@ -10,8 +10,8 @@ import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
-import { Plus, X, FileText, Upload, Code, Award, Trash2 } from "lucide-react";
-import type { InsertProject, InsertCvFile, InsertSkill, InsertCertification, Project, Skill, Certification } from "@shared/schema";
+import { Plus, X, FileText, Upload, Code, Award, Trash2, Mail, MessageSquare } from "lucide-react";
+import type { InsertProject, InsertCvFile, InsertSkill, InsertCertification, Project, Skill, Certification, ContactMessage } from "@shared/schema";
 
 export default function Admin() {
   const { toast } = useToast();
@@ -19,7 +19,7 @@ export default function Admin() {
   const queryClient = useQueryClient();
   const [technologies, setTechnologies] = useState<string[]>([]);
   const [newTech, setNewTech] = useState("");
-  const [activeTab, setActiveTab] = useState<"projects" | "skills" | "certifications" | "cv">("projects");
+  const [activeTab, setActiveTab] = useState<"projects" | "skills" | "certifications" | "cv" | "messages">("projects");
 
   // Fetch existing data
   const { data: existingProjects } = useQuery<Project[]>({
@@ -34,6 +34,11 @@ export default function Admin() {
 
   const { data: existingCertifications } = useQuery<Certification[]>({
     queryKey: ["/api/certifications"],
+    enabled: isAuthenticated,
+  });
+
+  const { data: contactMessages } = useQuery<ContactMessage[]>({
+    queryKey: ["/api/contact"],
     enabled: isAuthenticated,
   });
 
@@ -385,7 +390,7 @@ export default function Admin() {
 
           {/* Tab Navigation */}
           <div className="flex justify-center mb-8">
-            <div className="bg-gray-100 p-1 rounded-lg grid grid-cols-2 md:grid-cols-4 gap-1">
+            <div className="bg-gray-100 p-1 rounded-lg grid grid-cols-2 md:grid-cols-5 gap-1">
               <button
                 onClick={() => setActiveTab("projects")}
                 className={`px-4 py-2 rounded-md font-medium transition-all text-sm ${
@@ -429,6 +434,17 @@ export default function Admin() {
               >
                 <FileText className="w-4 h-4 mr-2 inline" />
                 CV Management
+              </button>
+              <button
+                onClick={() => setActiveTab("messages")}
+                className={`px-4 py-2 rounded-md font-medium transition-all text-sm ${
+                  activeTab === "messages"
+                    ? "bg-white text-blue-600 shadow-sm"
+                    : "text-gray-600 hover:text-gray-900"
+                }`}
+              >
+                <MessageSquare className="w-4 h-4 mr-2 inline" />
+                Messages
               </button>
             </div>
           </div>
@@ -1080,6 +1096,110 @@ export default function Admin() {
                       </div>
                     </form>
                   </div>
+                </div>
+              )}
+
+              {/* MESSAGES TAB */}
+              {activeTab === "messages" && (
+                <div className="space-y-8">
+                  <div className="text-center mb-6">
+                    <MessageSquare className="w-12 h-12 text-blue-600 mx-auto mb-4" />
+                    <h3 className="text-xl font-semibold text-slate-900 mb-2">Contact Messages</h3>
+                    <p className="text-slate-600">View and manage messages from your contact form</p>
+                  </div>
+
+                  {contactMessages && contactMessages.length > 0 ? (
+                    <div className="space-y-4">
+                      {contactMessages.map((message) => (
+                        <Card key={message.id} className={`border-l-4 ${message.isRead ? 'border-l-gray-300 bg-gray-50' : 'border-l-blue-500 bg-blue-50'}`}>
+                          <CardContent className="p-6">
+                            <div className="flex justify-between items-start mb-4">
+                              <div>
+                                <h4 className="font-semibold text-slate-900">
+                                  {message.firstName} {message.lastName}
+                                </h4>
+                                <p className="text-sm text-slate-600">{message.email}</p>
+                                {message.company && (
+                                  <p className="text-sm text-slate-500">{message.company}</p>
+                                )}
+                              </div>
+                              <div className="text-right">
+                                <p className="text-sm text-slate-500">
+                                  {new Date(message.createdAt).toLocaleDateString()}
+                                </p>
+                                {!message.isRead && (
+                                  <Badge className="bg-blue-100 text-blue-800 ml-2">New</Badge>
+                                )}
+                              </div>
+                            </div>
+                            
+                            <div className="mb-4">
+                              <h5 className="font-medium text-slate-900 mb-2">Subject: {message.subject}</h5>
+                              <p className="text-slate-700 whitespace-pre-wrap">{message.message}</p>
+                            </div>
+
+                            <div className="flex gap-2">
+                              {!message.isRead && (
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={async () => {
+                                    try {
+                                      await apiRequest(`/api/contact/${message.id}/read`, { method: 'PUT' });
+                                      queryClient.invalidateQueries({ queryKey: ['/api/contact'] });
+                                      toast({
+                                        title: "Message marked as read",
+                                        description: "The message has been marked as read.",
+                                      });
+                                    } catch (error) {
+                                      toast({
+                                        title: "Error",
+                                        description: "Failed to mark message as read.",
+                                        variant: "destructive",
+                                      });
+                                    }
+                                  }}
+                                >
+                                  Mark as Read
+                                </Button>
+                              )}
+                              <Button
+                                size="sm"
+                                variant="destructive"
+                                onClick={async () => {
+                                  if (confirm('Are you sure you want to delete this message?')) {
+                                    try {
+                                      await apiRequest(`/api/contact/${message.id}`, { method: 'DELETE' });
+                                      queryClient.invalidateQueries({ queryKey: ['/api/contact'] });
+                                      toast({
+                                        title: "Message deleted",
+                                        description: "The message has been deleted successfully.",
+                                      });
+                                    } catch (error) {
+                                      toast({
+                                        title: "Error",
+                                        description: "Failed to delete message.",
+                                        variant: "destructive",
+                                      });
+                                    }
+                                  }
+                                }}
+                              >
+                                <Trash2 className="w-4 h-4 mr-1" />
+                                Delete
+                              </Button>
+                            </div>
+                          </CardContent>
+                        </Card>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="text-center py-8">
+                      <MessageSquare className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+                      <h3 className="text-lg font-medium text-gray-900 mb-2">No messages yet</h3>
+                      <p className="text-gray-600">Contact messages will appear here when people submit the contact form.</p>
+                    </div>
+                  )}
                 </div>
               )}
 
