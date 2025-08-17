@@ -104,7 +104,7 @@ export default function Projects() {
                       variant="outline" 
                       size="sm" 
                       disabled={!project.projectUrl}
-                      className="flex-1 text-gray-400 border-gray-200"
+                      className={`flex-1 ${project.projectUrl ? 'text-blue-600 border-blue-200 hover:bg-blue-50' : 'text-gray-400 border-gray-200'}`}
                       onClick={() => project.projectUrl && window.open(project.projectUrl, "_blank")}
                     >
                       <ExternalLink className="w-4 h-4 mr-2" />
@@ -114,7 +114,7 @@ export default function Projects() {
                       variant="outline" 
                       size="sm" 
                       disabled={!project.githubUrl}
-                      className="flex-1 text-gray-400 border-gray-200"
+                      className={`flex-1 ${project.githubUrl ? 'text-blue-600 border-blue-200 hover:bg-blue-50' : 'text-gray-400 border-gray-200'}`}
                       onClick={() => project.githubUrl && window.open(project.githubUrl, "_blank")}
                     >
                       <Github className="w-4 h-4 mr-2" />
