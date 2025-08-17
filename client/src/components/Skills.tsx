@@ -73,7 +73,7 @@ export default function Skills() {
           </p>
         </motion.div>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {skills.map((skill, index) => (
             <motion.div
               key={skill.name}
@@ -83,29 +83,27 @@ export default function Skills() {
               viewport={{ once: true }}
             >
               <Card className="bg-white border-0 shadow-lg hover:shadow-xl transition-all duration-300 group">
-                <CardContent className="p-8">
-                  <div className="flex items-start mb-6">
-                    <div className={`w-14 h-14 bg-gradient-to-br ${skill.color} rounded-xl flex items-center justify-center mr-4 group-hover:scale-110 transition-transform`}>
-                      <skill.icon className="w-7 h-7 text-white" />
+                <CardContent className="p-6">
+                  <div className="text-center mb-4">
+                    <div className={`w-12 h-12 bg-gradient-to-br ${skill.color} rounded-xl flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform`}>
+                      <skill.icon className="w-6 h-6 text-white" />
                     </div>
-                    <div className="flex-1">
-                      <h3 className="text-xl font-bold text-slate-900 mb-2">{skill.name}</h3>
-                      <p className="text-slate-600 text-sm leading-relaxed">{skill.description}</p>
-                    </div>
+                    <h3 className="text-lg font-bold text-slate-900 mb-2">{skill.name}</h3>
+                    <p className="text-slate-600 text-xs leading-relaxed">{skill.description}</p>
                   </div>
                   
                   <div className="space-y-2">
                     <div className="flex justify-between items-center">
-                      <span className="text-sm font-medium text-slate-700">Proficiency</span>
-                      <span className="text-sm font-bold text-blue-600">{skill.proficiency}%</span>
+                      <span className="text-xs font-medium text-slate-700">Proficiency</span>
+                      <span className="text-xs font-bold text-blue-600">{skill.proficiency}%</span>
                     </div>
-                    <div className="w-full bg-gray-200 rounded-full h-2.5">
+                    <div className="w-full bg-gray-200 rounded-full h-2">
                       <motion.div 
                         initial={{ width: 0 }}
                         whileInView={{ width: `${skill.proficiency}%` }}
                         transition={{ duration: 1.5, delay: index * 0.1 }}
                         viewport={{ once: true }}
-                        className="bg-blue-600 h-2.5 rounded-full"
+                        className="bg-blue-600 h-2 rounded-full"
                       ></motion.div>
                     </div>
                   </div>
