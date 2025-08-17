@@ -34,6 +34,8 @@ const categoryColors: Record<string, string> = {
   Backend: "from-purple-500 to-purple-600",
   Database: "from-indigo-500 to-indigo-600",
   Network: "from-red-500 to-red-600",
+  'Data Science': "from-teal-500 to-teal-600",
+  Security: "from-rose-500 to-rose-600",
 };
 
 export default function Skills() {
@@ -54,13 +56,35 @@ export default function Skills() {
     );
   }
 
-  const skills = skillsData?.map(skill => ({
-    name: skill.name,
-    icon: iconMap[skill.icon || 'Code'] || Code,
-    color: categoryColors[skill.category] || "from-gray-500 to-gray-600",
-    description: skill.description || `${skill.category} expertise`,
-    proficiency: skill.level
-  })) || [];
+  // Group skills by category
+  const groupedSkills = skillsData?.reduce((acc, skill) => {
+    const category = skill.category;
+    if (!acc[category]) {
+      acc[category] = [];
+    }
+    acc[category].push({
+      name: skill.name,
+      icon: iconMap[skill.icon || 'Code'] || Code,
+      color: categoryColors[skill.category] || "from-gray-500 to-gray-600",
+      description: skill.description || `${skill.category} expertise`,
+      proficiency: skill.level,
+      featured: skill.featured
+    });
+    return acc;
+  }, {} as Record<string, any[]>) || {};
+
+  // Define category order and display names
+  const categoryDisplayNames: Record<string, string> = {
+    'Cloud': 'Cloud & Infrastructure',
+    'Data Science': 'Data Science & ML',
+    'Database': 'Database Management', 
+    'Backend': 'Backend Development',
+    'DevOps': 'DevOps & Version Control',
+    'Network': 'Network Administration',
+    'Security': 'Security & Firewall'
+  };
+
+  const categoryOrder = ['Cloud', 'Data Science', 'Database', 'Backend', 'DevOps', 'Network', 'Security'];
 
   return (
     <section id="skills" className="section bg-gray-50">
@@ -76,12 +100,33 @@ export default function Skills() {
             Technical <span className="text-blue-600">Skills</span>
           </h2>
           <p className="text-lg md:text-xl text-slate-600 leading-relaxed max-w-2xl mx-auto">
-            A comprehensive toolkit of technologies and frameworks I use to build robust, scalable solutions
+            Specialized expertise across multiple technology domains
           </p>
         </motion.div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
-          {skills.map((skill, index) => (
+        {categoryOrder.map((category) => {
+          const skills = groupedSkills[category];
+          if (!skills || skills.length === 0) return null;
+          
+          return (
+            <motion.div
+              key={category}
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6 }}
+              viewport={{ once: true }}
+              className="mb-12"
+            >
+              <div className="flex items-center mb-6">
+                <div className={`w-1 h-8 bg-gradient-to-b ${categoryColors[category]} rounded-full mr-4`}></div>
+                <h3 className="text-2xl font-bold text-slate-900">
+                  {categoryDisplayNames[category] || category}
+                </h3>
+                <div className="flex-1 h-px bg-gradient-to-r from-slate-300 to-transparent ml-4"></div>
+              </div>
+              
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+                {skills.map((skill, index) => (
             <motion.div
               key={skill.name}
               initial={{ opacity: 0, y: 50 }}
@@ -118,7 +163,10 @@ export default function Skills() {
               </Card>
             </motion.div>
           ))}
-        </div>
+              </div>
+            </motion.div>
+          );
+        })}
       </div>
     </section>
   );
