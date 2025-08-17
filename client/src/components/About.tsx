@@ -52,9 +52,9 @@ export default function About() {
             <div className="space-y-8">
               <div>
                 <p className="text-lg text-slate-600 leading-relaxed mb-6">
-                  As an IT Engineer, I am highly motivated to continuously develop 
-                  and advance my technological skills. With a degree in data 
-                  development and strong networking & telecommunications expertise, I 
+                  As an IT Support professional, I am highly motivated to continuously develop 
+                  and advance my technological skills. With a background in AI development 
+                  and strong networking & telecommunications expertise, I 
                   adapt to challenges and solve problems effectively.
                 </p>
                 <p className="text-lg text-slate-600 leading-relaxed mb-8">
