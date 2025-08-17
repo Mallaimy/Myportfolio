@@ -53,8 +53,8 @@ export default function About() {
               <div>
                 <p className="text-lg text-slate-600 leading-relaxed mb-6">
                   As a Cloud Engineer, I am highly motivated to continuously develop 
-                  and advance my technological skills. With a background in AI development 
-                  and strong networking & telecommunications expertise, I 
+                  and advance my technological skills. With a background in Network and 
+                  Telecommunications and Data Development, I 
                   adapt to challenges and solve problems effectively.
                 </p>
                 <p className="text-lg text-slate-600 leading-relaxed mb-8">
