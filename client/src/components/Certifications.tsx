@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Award, BookOpen, ExternalLink, Calendar, Loader2 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import type { Certification } from "@shared/schema";
+import awsCcpBadge from "@/assets/aws-ccp-badge.png";
 
 export default function Certifications() {
   const { data: allCertifications = [], isLoading } = useQuery<Certification[]>({
@@ -93,10 +94,10 @@ export default function Certifications() {
                           <Card className="bg-white border-0 shadow-lg hover:shadow-xl transition-all duration-300 h-full" data-testid={`cert-${cert.id}`}>
                             <CardContent className="p-6">
                               <div className="flex items-start gap-4">
-                                {cert.badgeUrl && (
+                                {(cert.badgeUrl || cert.name.toLowerCase().includes('aws')) && (
                                   <div className="w-16 h-16 flex-shrink-0">
                                     <img 
-                                      src={cert.badgeUrl} 
+                                      src={cert.name.toLowerCase().includes('aws') ? awsCcpBadge : (cert.badgeUrl || '')} 
                                       alt={`${cert.name} badge`}
                                       className="w-full h-full object-contain"
                                       data-testid={`img-badge-${cert.id}`}
