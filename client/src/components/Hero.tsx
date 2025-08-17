@@ -141,7 +141,7 @@ export default function Hero() {
             transition={{ delay: 0.2, duration: 0.8 }}
             className="text-xl md:text-2xl text-white/90 font-medium mb-12 max-w-3xl mx-auto"
           >
-            Junior Cloud Solution Architect | IT Support | AI Enthusiast
+            Junior Cloud Solution Architect | Cloud Engineer | AI Enthusiast
           </motion.p>
 
           {/* CTA Buttons */}
