@@ -852,35 +852,150 @@ export default function Admin() {
                       <h3 className="text-lg font-semibold text-slate-900 mb-4">Existing Skills</h3>
                       <div className="grid gap-4">
                         {existingSkills.map((skill) => (
-                          <div key={skill.id} className="bg-gray-50 rounded-lg p-4 flex justify-between items-center">
-                            <div className="flex-1">
-                              <div className="flex items-center justify-between mb-2">
-                                <h4 className="font-medium text-slate-900">{skill.name}</h4>
-                                <Badge variant="outline" className="text-xs">
-                                  {skill.level}%
-                                </Badge>
+                          <div key={skill.id} className="bg-gray-50 rounded-lg p-4">
+                            <div className="flex justify-between items-start mb-3">
+                              <div className="flex-1">
+                                <div className="flex items-center justify-between mb-2">
+                                  <h4 className="font-medium text-slate-900">{skill.name}</h4>
+                                  <Badge variant="outline" className="text-xs">
+                                    {skill.level}%
+                                  </Badge>
+                                </div>
+                                <p className="text-sm text-slate-600">{skill.category}</p>
+                                {skill.description && (
+                                  <p className="text-sm text-slate-500 mt-1">{skill.description}</p>
+                                )}
+                                {skill.featured && (
+                                  <Badge className="mt-2 bg-orange-100 text-orange-800">Featured</Badge>
+                                )}
                               </div>
-                              <p className="text-sm text-slate-600">{skill.category}</p>
-                              {skill.description && (
-                                <p className="text-sm text-slate-500 mt-1">{skill.description}</p>
-                              )}
-                              {skill.featured && (
-                                <Badge className="mt-2 bg-orange-100 text-orange-800">Featured</Badge>
-                              )}
+                              <div className="flex gap-2 ml-4">
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => setEditingSkill(skill)}
+                                  className="text-blue-600 hover:text-blue-800 hover:bg-blue-50"
+                                  data-testid={`button-edit-skill-${skill.id}`}
+                                >
+                                  <Edit className="w-4 h-4" />
+                                </Button>
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => deleteSkillMutation.mutate(skill.id)}
+                                  disabled={deleteSkillMutation.isPending}
+                                  className="text-red-600 hover:text-red-800 hover:bg-red-50"
+                                  data-testid={`button-delete-skill-${skill.id}`}
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                </Button>
+                              </div>
                             </div>
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => deleteSkillMutation.mutate(skill.id)}
-                              disabled={deleteSkillMutation.isPending}
-                              className="text-red-600 hover:text-red-800 hover:bg-red-50 ml-4"
-                              data-testid={`button-delete-skill-${skill.id}`}
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </Button>
+                            
+                            {/* Quick Level Adjuster */}
+                            <div className="mt-3 p-3 bg-white rounded border">
+                              <div className="flex items-center justify-between mb-2">
+                                <span className="text-sm font-medium text-slate-700">Skill Level</span>
+                                <span className="text-sm font-bold text-blue-600">{skill.level}%</span>
+                              </div>
+                              <div className="flex items-center gap-3">
+                                <input
+                                  type="range"
+                                  min="0"
+                                  max="100"
+                                  value={skill.level}
+                                  onChange={(e) => {
+                                    const newLevel = parseInt(e.target.value);
+                                    updateSkillMutation.mutate({ 
+                                      id: skill.id, 
+                                      data: { level: newLevel } 
+                                    });
+                                  }}
+                                  className="flex-1 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+                                  data-testid={`slider-skill-level-${skill.id}`}
+                                />
+                                <input
+                                  type="number"
+                                  min="0"
+                                  max="100"
+                                  value={skill.level}
+                                  onChange={(e) => {
+                                    const newLevel = parseInt(e.target.value) || 0;
+                                    if (newLevel >= 0 && newLevel <= 100) {
+                                      updateSkillMutation.mutate({ 
+                                        id: skill.id, 
+                                        data: { level: newLevel } 
+                                      });
+                                    }
+                                  }}
+                                  className="w-16 px-2 py-1 text-sm border rounded"
+                                  data-testid={`input-skill-level-${skill.id}`}
+                                />
+                              </div>
+                            </div>
                           </div>
                         ))}
                       </div>
+                    </div>
+                  )}
+
+                  {/* Edit Skill Form */}
+                  {editingSkill && (
+                    <div className="bg-blue-50 border border-blue-200 rounded-lg p-6 mb-8">
+                      <div className="flex justify-between items-center mb-4">
+                        <h3 className="text-lg font-semibold text-slate-900">Edit Skill: {editingSkill.name}</h3>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setEditingSkill(null)}
+                        >
+                          <X className="w-4 h-4" />
+                        </Button>
+                      </div>
+                      <form onSubmit={(e) => {
+                        e.preventDefault();
+                        const formData = new FormData(e.target as HTMLFormElement);
+                        const updatedData = {
+                          name: formData.get('edit-skill-name') as string,
+                          category: formData.get('edit-skill-category') as string,
+                          level: parseInt(formData.get('edit-skill-level') as string),
+                          description: formData.get('edit-skill-description') as string,
+                          icon: formData.get('edit-skill-icon') as string,
+                          featured: formData.get('edit-skill-featured') === 'on',
+                        };
+                        updateSkillMutation.mutate({ id: editingSkill.id, data: updatedData });
+                      }} className="grid md:grid-cols-2 gap-4">
+                        <Input name="edit-skill-name" defaultValue={editingSkill.name} placeholder="Skill Name" required />
+                        <Input name="edit-skill-category" defaultValue={editingSkill.category} placeholder="Category" required />
+                        <Input name="edit-skill-level" type="number" min="0" max="100" defaultValue={editingSkill.level} placeholder="Level (0-100)" required />
+                        <Input name="edit-skill-icon" defaultValue={editingSkill.icon || ''} placeholder="Icon name" />
+                        <div className="flex items-center space-x-2">
+                          <input
+                            type="checkbox"
+                            name="edit-skill-featured"
+                            id="edit-skill-featured"
+                            defaultChecked={editingSkill.featured || false}
+                            className="w-4 h-4"
+                          />
+                          <Label htmlFor="edit-skill-featured">Featured Skill</Label>
+                        </div>
+                        <div className="md:col-span-2">
+                          <Textarea
+                            name="edit-skill-description"
+                            defaultValue={editingSkill.description || ''}
+                            placeholder="Skill Description"
+                            rows={3}
+                          />
+                        </div>
+                        <div className="md:col-span-2 flex gap-2">
+                          <Button type="submit" disabled={updateSkillMutation.isPending}>
+                            {updateSkillMutation.isPending ? 'Updating...' : 'Update Skill'}
+                          </Button>
+                          <Button type="button" variant="outline" onClick={() => setEditingSkill(null)}>
+                            Cancel
+                          </Button>
+                        </div>
+                      </form>
                     </div>
                   )}
                   

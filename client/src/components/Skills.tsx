@@ -1,59 +1,66 @@
 import { motion } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
+import { useQuery } from "@tanstack/react-query";
 import { 
   Database, 
   GitBranch, 
   Network, 
   Shield, 
   Code, 
-  Server 
+  Server,
+  Cloud,
+  Package
 } from "lucide-react";
+import type { Skill } from "@shared/schema";
+
+// Icon mapping for skills
+const iconMap: Record<string, any> = {
+  Code: Code,
+  Code2: Code,
+  Database: Database,
+  GitBranch: GitBranch,
+  Network: Network,
+  Shield: Shield,
+  Server: Server,
+  Cloud: Cloud,
+  Package: Package,
+};
+
+// Color mapping for different categories
+const categoryColors: Record<string, string> = {
+  Cloud: "from-blue-500 to-blue-600",
+  DevOps: "from-orange-500 to-orange-600",
+  Frontend: "from-green-500 to-green-600",
+  Backend: "from-purple-500 to-purple-600",
+  Database: "from-indigo-500 to-indigo-600",
+  Network: "from-red-500 to-red-600",
+};
 
 export default function Skills() {
-  const skills = [
-    {
-      name: "Python",
-      icon: Code,
-      color: "from-blue-500 to-blue-600",
-      description: "Data development, automation, and backend solutions",
-      proficiency: 90
-    },
-    {
-      name: "SQL",
-      icon: Database,
-      color: "from-green-500 to-green-600",
-      description: "Database design, optimization, and data analysis",
-      proficiency: 85
-    },
-    {
-      name: "Git/GitHub",
-      icon: GitBranch,
-      color: "from-orange-500 to-orange-600",
-      description: "Version control, collaboration, and DevOps practices",
-      proficiency: 80
-    },
-    {
-      name: "Cisco",
-      icon: Network,
-      color: "from-blue-600 to-blue-700",
-      description: "Network configuration, routing, switching",
-      proficiency: 75
-    },
-    {
-      name: "FortiGate",
-      icon: Shield,
-      color: "from-red-500 to-red-600",
-      description: "Firewall configuration, security policies",
-      proficiency: 70
-    },
-    {
-      name: "MS SQL",
-      icon: Server,
-      color: "from-purple-500 to-purple-600",
-      description: "Server management, database administration",
-      proficiency: 80
-    }
-  ];
+  const { data: skillsData, isLoading } = useQuery<Skill[]>({
+    queryKey: ["/api/skills"],
+  });
+
+  if (isLoading) {
+    return (
+      <section id="skills" className="section bg-gray-50">
+        <div className="container">
+          <div className="text-center">
+            <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+            <p className="text-slate-600">Loading skills...</p>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  const skills = skillsData?.map(skill => ({
+    name: skill.name,
+    icon: iconMap[skill.icon || 'Code'] || Code,
+    color: categoryColors[skill.category] || "from-gray-500 to-gray-600",
+    description: skill.description || `${skill.category} expertise`,
+    proficiency: skill.level
+  })) || [];
 
   return (
     <section id="skills" className="section bg-gray-50">
