@@ -2,10 +2,13 @@ import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Download, ExternalLink } from "lucide-react";
+import { useAuth } from "@/hooks/useAuth";
 import heroBackgroundPhoto from "@assets/photo de profil_1755373199944.png";
 import cvFile from "@assets/Abakar mahamat Mallah-cv_1755373922228.pdf";
 
 export default function Hero() {
+  const { isAuthenticated } = useAuth();
+  
   const handleDownloadCV = () => {
     // Create a download link for the CV file
     const link = document.createElement('a');
@@ -72,16 +75,18 @@ export default function Hero() {
                     {item.name}
                   </motion.button>
                 ))}
-                <motion.button
-                  initial={{ opacity: 0, y: -10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: navItems.length * 0.1, duration: 0.6 }}
-                  onClick={handleAdminClick}
-                  className="text-white/70 hover:text-white text-xs font-medium transition-all duration-300 hover:scale-105 px-2 py-2 rounded-lg hover:bg-blue-500 hover:shadow-lg hover:shadow-blue-500/30 text-center border border-white/20"
-                  data-testid="button-admin"
-                >
-                  Admin
-                </motion.button>
+                {isAuthenticated && (
+                  <motion.button
+                    initial={{ opacity: 0, y: -10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: navItems.length * 0.1, duration: 0.6 }}
+                    onClick={handleAdminClick}
+                    className="text-white/70 hover:text-white text-xs font-medium transition-all duration-300 hover:scale-105 px-2 py-2 rounded-lg hover:bg-blue-500 hover:shadow-lg hover:shadow-blue-500/30 text-center border border-white/20"
+                    data-testid="button-admin"
+                  >
+                    Admin
+                  </motion.button>
+                )}
               </div>
             </div>
           </div>
